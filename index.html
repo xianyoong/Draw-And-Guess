@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark light">
+<title>你画我猜 Draw &amp; Guess – Multiplayer</title>
+<style>
+:root{--bg:#0f1a2e;--panel:rgba(22,34,62,.97);--text:#f3f7ff;--muted:#a9b8da;--accent:#ffb020;--accent-ink:#2a1a00;--ok:#4ade80;--danger:#ff5d73;--border:rgba(255,255,255,.15);--field:#132143;--chip:#22355f}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1a2e}}
+@media (prefers-color-scheme: light){:root{--bg:#0f1a2e}}
+*{box-sizing:border-box}
+html,body{margin:0;min-block-size:100%;background:radial-gradient(circle at 50% 0%,#24407a,var(--bg) 70%) fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+.hidden{display:none!important}
+.wrap{max-inline-size:560px;margin:0 auto;padding:14px 12px 40px;text-align:center}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;margin-block-end:12px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+h1{margin:4px 0 0;font-size:38px;letter-spacing:4px;color:var(--accent);text-shadow:0 0 18px rgba(255,176,32,.45)}
+.sub{margin:0 0 6px;font-weight:700;letter-spacing:2px;font-size:13px;color:var(--muted)}
+h2{margin:0 0 10px;font-size:21px}
+p{margin:6px 0;color:var(--muted);line-height:1.45}
+label{display:block;text-align:start;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 2px}
+input,select,textarea{inline-size:100%;padding:12px 14px;margin:4px 0;border-radius:10px;border:1px solid var(--border);background:var(--field);color:var(--text);font-size:17px;text-align:center;-webkit-user-select:text;user-select:text;font-family:inherit}
+textarea{text-align:start;font-size:15px;min-block-size:80px}
+button{inline-size:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid var(--border);background:#2a3f72;color:var(--text);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.small{inline-size:auto;padding:8px 14px;font-size:14px;margin:0}
+.or{margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:10px;justify-content:center}
+.stepper button{inline-size:52px;margin:0;font-size:24px;padding:8px}
+.stepper .val{font-size:30px;font-weight:800;min-inline-size:60px;color:var(--accent)}
+.code{font-size:40px;font-weight:800;letter-spacing:8px;color:var(--accent);margin:4px 0}
+.qr{inline-size:min(60vw,220px);block-size:auto;image-rendering:pixelated;background:#fff;border-radius:12px;padding:6px;margin:6px auto;display:block}
+.link{font-size:12px;word-break:break-all;color:#9fd8ff}
+.warn{color:var(--danger);font-size:13px}
+.help{font-size:13px}
+ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
+.plist li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.06);margin-block-end:5px;font-weight:600}
+.plist .num{inline-size:26px;block-size:26px;border-radius:50%;background:#3b5596;display:grid;place-items:center;font-size:13px;flex:none}
+.plist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist .sc{font-weight:800;color:var(--accent)}
+.plist .off{font-size:12px;color:var(--danger);font-weight:800;white-space:nowrap}
+.plist .kick{inline-size:30px;block-size:30px;padding:0;margin:0;border-radius:50%;font-size:15px;background:#5a1d33;flex:none}
+.legend{font-size:13px;text-align:start;margin:4px 0 0;padding-inline-start:18px;color:var(--muted)}
+/* game */
+#game{text-align:center}
+.topbar{display:flex;align-items:center;gap:8px;margin-block-end:6px}
+.topbar .info{flex:1;text-align:start;font-size:14px;font-weight:700;color:var(--muted)}
+.timer{font-size:26px;font-weight:900;min-inline-size:62px;padding:2px 10px;border-radius:10px;background:#1b2a50}
+.timer.low{color:#fff;background:var(--danger)}
+.hint{font-size:22px;font-weight:900;letter-spacing:3px;margin:4px 0 8px;min-block-size:30px;word-break:break-word}
+.hint .en{display:block;font-size:15px;letter-spacing:4px;color:var(--muted);font-weight:700}
+.hint.mine{color:var(--ok);letter-spacing:1px}
+.cwrap{position:relative;inline-size:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#cv{position:absolute;inset:0;inline-size:100%;block-size:100%;touch-action:none;display:block}
+#cv.can{cursor:crosshair}
+.overlay{position:absolute;inset:0;background:rgba(10,18,40,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:6px;overflow:auto}
+.overlay h2{margin:0}
+.overlay .big{font-size:clamp(28px,8vw,44px);font-weight:900;color:var(--accent)}
+.overlay .opt{inline-size:min(90%,320px);font-size:20px;margin:4px 0}
+.overlay .opt small{display:block;font-size:13px;opacity:.75;font-weight:600}
+.gains{list-style:none;padding:0;margin:4px 0;font-size:15px;text-align:start;min-inline-size:200px}
+.gains li{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
+.gains .p{color:var(--ok);font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px}
+.sw{inline-size:34px;block-size:34px;border-radius:50%;padding:0;margin:0;border:3px solid transparent;flex:none}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.sz{inline-size:40px;block-size:34px;padding:0;margin:0;display:grid;place-items:center;flex:none}
+.sz i{display:block;border-radius:50%;background:#fff}
+.sz.on,.tb.on{outline:3px solid var(--accent)}
+.tb{inline-size:auto;padding:6px 10px;margin:0;font-size:14px;flex:none}
+.gform{display:flex;gap:6px;margin:8px 0 4px}
+.gform input{flex:1;margin:0;text-align:start}
+.gform button{inline-size:auto;margin:0;padding:0 16px}
+ .gstat{font-size:16px;font-weight:800;padding:8px;border-radius:10px;margin:4px 0;background:#1b2a50}
+.gstat.no{background:#5a1d33}.gstat.close{background:#7a4b00}.gstat.ok{background:#1f6b45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.chip{background:var(--chip);border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;max-inline-size:100%}
+.chip .n{max-inline-size:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{color:var(--accent)}
+.chip.dr{background:#7a4b00}
+.chip.g{background:#1f6b45}
+.chip.me{outline:2px solid #fff}
+.chip.off{opacity:.5}
+.chat{list-style:none;padding:0;margin:4px 0;text-align:start;max-block-size:190px;overflow:auto;font-size:14px;background:rgba(0,0,0,.2);border-radius:10px}
+.chat li{padding:5px 10px;border-block-end:1px solid rgba(255,255,255,.05);word-break:break-word}
+.chat li b{color:#9fd8ff}
+.chat li.me{background:rgba(255,176,32,.12)}
+.chat li.me b{color:var(--accent)}
+.chat li.ok{color:var(--ok);font-weight:800}
+.chat li.close{color:var(--accent);font-weight:800}
+.chat li.sys{color:var(--muted);font-style:italic}
+.podium{list-style:none;padding:0;margin:8px 0;text-align:start}
+.podium li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);margin-block-end:6px;font-size:18px;font-weight:800}
+.podium li:nth-child(1){background:linear-gradient(90deg,#b8860b,#5a4200);font-size:22px}
+.podium li:nth-child(2){background:linear-gradient(90deg,#8a8f99,#3a3e46)}
+.podium li:nth-child(3){background:linear-gradient(90deg,#9c5a2c,#45260f)}
+.podium .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;inset-block-end:18px;inset-inline-start:50%;transform:translateX(-50%);background:rgba(10,8,30,.92);border:1px solid var(--border);padding:8px 16px;border-radius:20px;font-size:14px;transition:opacity .3s;opacity:0;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9;padding:16px}
+.modal .box{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;inline-size:min(92vw,380px);text-align:center;max-block-size:90vh;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="titleBox"><h1>你画我猜</h1><p class="sub">DRAW &amp; GUESS</p></div>
+
+  <section id="menu" class="panel">
+    <p id="menuHint" class="help"></p>
+    <input id="name" maxlength="14" placeholder="你的名字 Your name" autocomplete="off">
+    <div id="joinBox">
+      <input id="code" maxlength="6" placeholder="房间号 Room code" autocomplete="off">
+      <button id="joinBtn">加入游戏 Join game</button>
+      <div class="or">— 或者当主持人 or be the host —</div>
+    </div>
+    <label>轮数 Rounds (everyone draws once per round)</label>
+    <div class="stepper"><button id="rMinus" aria-label="fewer rounds">−</button><div class="val" id="rVal">2</div><button id="rPlus" aria-label="more rounds">+</button></div>
+    <label>画画时间 Drawing time</label>
+    <select id="dur">
+      <option value="60">60 秒 seconds</option>
+      <option value="80" selected>80 秒 seconds</option>
+      <option value="100">100 秒 seconds</option>
+      <option value="120">120 秒 seconds</option>
+    </select>
+    <label>词库 Words</label>
+    <select id="wordMode">
+      <option value="random">内置词库 Built-in words (中文 + English)</option>
+      <option value="custom">自己出题 My own words</option>
+      <option value="mix">内置 + 自己的 Both</option>
+    </select>
+    <div id="customBox" class="hidden">
+      <textarea id="customWords" placeholder="One word per line or separated by commas. Optional English after a slash, e.g.&#10;老板/boss&#10;加班/overtime&#10;咖啡机"></textarea>
+    </div>
+    <button id="hostBtn" class="primary">开房间 Host a new game</button>
+  </section>
+
+  <section id="connecting" class="panel hidden">
+    <h2 id="connText">Connecting…</h2>
+    <p>This usually takes a few seconds.</p>
+  </section>
+
+  <section id="lobby" class="panel hidden">
+    <h2>扫码加入 Scan to join</h2>
+    <img id="qrImg" class="qr" alt="QR code to join this game">
+    <div class="code" id="roomCode">-----</div>
+    <div class="link" id="joinLink"></div>
+    <p id="fileWarn" class="warn hidden">You opened this file from your computer, so phones cannot use this QR code. Publish it to GitHub Pages first (see README).</p>
+    <button id="copyBtn" class="small">Copy invite link</button>
+    <h2 id="lobbyCount" style="margin-block-start:12px">玩家 Players</h2>
+    <p class="help">Tap ✕ to remove a player who left (🔴 离线 offline).</p>
+    <ol class="plist" id="lobbyList"></ol>
+    <button id="startBtn" class="primary" disabled>开始游戏 Start game</button>
+    <p class="help" id="startHint"></p>
+  </section>
+
+  <section id="wait" class="panel hidden">
+    <h2>已加入! You're in 🎉</h2>
+    <p>Waiting for the host to start the game…</p>
+    <ol class="plist" id="waitList"></ol>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="panel" style="padding:12px">
+      <div class="topbar"><div class="info" id="gInfo"></div><div class="timer" id="timer">--</div></div>
+      <div class="hint" id="hint"></div>
+      <div class="cwrap"><canvas id="cv" width="800" height="600"></canvas><div id="overlay" class="overlay hidden"></div></div>
+      <div id="tools" class="tools hidden"></div>
+      <div id="gform" class="gform hidden">
+        <input id="guess" maxlength="30" placeholder="输入答案 Type your guess…" enterkeyhint="send" autocomplete="off">
+        <button id="guessBtn" class="primary" type="button">猜 Guess</button>
+      </div>
+      <div id="gstat" class="gstat hidden"></div>
+      <ul class="chat" id="chat"></ul>
+      <div class="chips" id="chips"></div>
+      <button id="manageBtn" class="small hidden" style="margin-block-start:8px">👥 管理玩家 Manage players</button>
+    </div>
+  </section>
+
+  <section id="final" class="panel hidden">
+    <h2>🏆 最终排名 Final ranking</h2>
+    <ol class="podium" id="podium"></ol>
+    <button id="againBtn" class="primary hidden">再玩一次 Play again</button>
+    <p id="finalWait" class="help">Waiting for the host to start a new game…</p>
+  </section>
+
+  <section id="error" class="panel hidden">
+    <h2>Oops</h2>
+    <p id="errorText"></p>
+    <button id="homeBtn" class="primary">Back to start</button>
+  </section>
+
+  <section class="panel help" id="rules">
+    <h2>怎么玩 How to play</h2>
+    <ol class="legend">
+      <li>Players take turns drawing. The drawer picks 1 of 3 secret words.</li>
+      <li>Everyone else types guesses on their phone. Chinese or English answers both count.</li>
+      <li>The faster you guess, the more points you get. The drawer gets points for every correct guess.</li>
+      <li>Letter hints appear as time runs out. Most points after all rounds wins! 🏆</li>
+    </ol>
+  </section>
+</div>
+<div id="modal" class="modal hidden"><div class="box">
+  <div id="mBody"></div>
+  <button id="mOk" class="primary">确定 Confirm</button>
+  <button id="mCancel">关闭 Close</button>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(() => {
+'use strict';
+const MINP = 2, MAXP = 12, PREFIX = 'drawguess-tgt-v1-';
+const CHOOSE_MS = 15000, REVEAL_MS = 6000;
+const COLORS = ['#111111', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#8d6e63', '#ec407a', '#ffffff'];
+const SIZES = [4, 10, 22];
+const WORDS = [
+  '苹果/apple','香蕉/banana','西瓜/watermelon','葡萄/grapes|grape','草莓/strawberry','菠萝/pineapple','汉堡/hamburger|burger','披萨/pizza',
+  '冰淇淋/ice cream','蛋糕/cake','寿司/sushi','面条/noodles|noodle','饺子/dumpling|dumplings','鸡蛋/egg','薯条/fries|french fries','爆米花/popcorn',
+  '珍珠奶茶/bubble tea|boba','咖啡/coffee','热狗/hot dog|hotdog','甜甜圈/donut|doughnut','棒棒糖/lollipop','榴莲/durian','椰子/coconut','辣椒/chili|chilli',
+  '猫/cat','狗/dog','兔子/rabbit|bunny','大象/elephant','长颈鹿/giraffe','熊猫/panda','企鹅/penguin','狮子/lion','老虎/tiger','猴子/monkey',
+  '蛇/snake','鱼/fish','鲨鱼/shark','章鱼/octopus','螃蟹/crab','蝴蝶/butterfly','蜘蛛/spider','鸡/chicken','猪/pig','牛/cow',
+  '马/horse','恐龙/dinosaur','乌龟/turtle','蜗牛/snail','青蛙/frog','猫头鹰/owl','袋鼠/kangaroo','斑马/zebra','鲸鱼/whale','蜜蜂/bee',
+  '手机/phone|mobile phone','电脑/computer|laptop','电视/tv|television','雨伞/umbrella','眼镜/glasses','钥匙/key','剪刀/scissors','牙刷/toothbrush',
+  '椅子/chair','床/bed','灯泡/light bulb|bulb','时钟/clock','书/book','铅笔/pencil','吉他/guitar','钢琴/piano','相机/camera','耳机/headphones|earphones',
+  '背包/backpack|bag','帽子/hat|cap','鞋子/shoes|shoe','袜子/socks|sock','领带/tie','戒指/ring','皇冠/crown','气球/balloon','礼物/gift|present','蜡烛/candle',
+  '马桶/toilet','镜子/mirror','门/door','窗户/window','风筝/kite','锤子/hammer','牙齿/tooth|teeth','眼睛/eye|eyes','鼻子/nose','耳朵/ear|ears',
+  '汽车/car','飞机/airplane|plane|aeroplane','火车/train','船/boat|ship','自行车/bicycle|bike','火箭/rocket','直升机/helicopter','巴士/bus','摩托车/motorcycle|motorbike','潜水艇/submarine',
+  '太阳/sun','月亮/moon','星星/star','彩虹/rainbow','云/cloud','雪人/snowman','火山/volcano','山/mountain','树/tree','花/flower',
+  '房子/house','城堡/castle','桥/bridge','金字塔/pyramid','灯塔/lighthouse','帐篷/tent','沙滩/beach','岛/island','闪电/lightning','龙卷风/tornado',
+  '足球/soccer|football','篮球/basketball','游泳/swimming|swim','跑步/running|run','睡觉/sleeping|sleep','跳舞/dancing|dance','唱歌/singing|sing','钓鱼/fishing',
+  '医生/doctor','警察/police|policeman','厨师/chef|cook','老师/teacher','宇航员/astronaut','海盗/pirate','机器人/robot','外星人/alien','鬼/ghost','美人鱼/mermaid',
+  '超人/superman','圣诞老人/santa|santa claus','圣诞树/christmas tree','骷髅/skeleton|skull','天使/angel','巫婆/witch','忍者/ninja','国王/king','公主/princess','小丑/clown'
+];
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+let role = null, dead = false, peer = null, myId = null, roomCode = '', hostConn = null;
+let rounds = 2;
+
+// ---------- UI helpers ----------
+const PANELS = ['menu', 'connecting', 'lobby', 'wait', 'game', 'final', 'error'];
+function show(id) {
+  PANELS.forEach(p => $(p).classList.toggle('hidden', p !== id));
+  $('rules').classList.toggle('hidden', id === 'game');
+  $('titleBox').classList.toggle('hidden', id === 'game');
+}
+function showError(msg) { dead = true; $('errorText').textContent = msg; show('error'); }
+let toastTimer = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2500); }
+function getName() { const n = ($('name').value || '').trim().slice(0, 14) || 'Player'; try { localStorage.setItem('dg_name', n); } catch (_) {} return n; }
+function randCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function joinUrl() { return location.origin + location.pathname + '?room=' + roomCode; }
+function libsOk() { if (typeof Peer === 'undefined') { showError('Could not load the multiplayer library. Check your internet connection and reload the page.'); return false; } return true; }
+let mAction = null;
+function modal(nodes, okText, action, cancelText) {
+  const b = $('mBody'); b.textContent = ''; nodes.forEach(n => b.append(n));
+  $('mOk').textContent = okText || ''; $('mOk').classList.toggle('hidden', !action);
+  $('mCancel').textContent = cancelText || '关闭 Close';
+  mAction = action; $('modal').classList.remove('hidden');
+}
+$('mOk').onclick = () => { $('modal').classList.add('hidden'); const a = mAction; mAction = null; if (a) a(); };
+$('mCancel').onclick = () => { $('modal').classList.add('hidden'); mAction = null; };
+
+// ---------- menu ----------
+try { $('name').value = localStorage.getItem('dg_name') || ''; } catch (_) {}
+function renderRounds() { $('rVal').textContent = rounds; }
+$('rMinus').onclick = () => { rounds = clamp(rounds - 1, 1, 5); renderRounds(); };
+$('rPlus').onclick = () => { rounds = clamp(rounds + 1, 1, 5); renderRounds(); };
+$('wordMode').onchange = () => $('customBox').classList.toggle('hidden', $('wordMode').value === 'random');
+renderRounds();
+if (roomParam) {
+  $('code').value = roomParam;
+  $('menuHint').textContent = '你被邀请加入房间 ' + roomParam + '。输入名字然后按 Join game。 You were invited to room ' + roomParam + '.';
+  $('joinBtn').classList.add('primary'); $('hostBtn').classList.remove('primary');
+}
+$('joinBtn').onclick = () => {
+  const c = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length < 4) { $('code').focus(); return; }
+  if (libsOk()) joinGame(c);
+};
+$('hostBtn').onclick = () => {
+  if ($('wordMode').value !== 'random' && parseCustom().length < 3) { toast('请至少输入 3 个词 Type at least 3 words'); return; }
+  if (libsOk()) hostGame();
+};
+$('homeBtn').onclick = () => { location.href = location.origin + location.pathname; };
+$('copyBtn').onclick = () => { const u = joinUrl(); if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => toast('Invite link copied'), () => toast(u)); else toast(u); };
+
+// ---------- words ----------
+function parseWord(s) {
+  const [zh, en] = String(s).split('/');
+  const alts = (en || '').split('|').map(x => x.trim()).filter(Boolean);
+  return { zh: (zh || '').trim(), en: alts[0] || '', alts };
+}
+function parseCustom() {
+  return ($('customWords').value || '').split(/[\n,，、;；]+/).map(s => s.trim()).filter(Boolean).slice(0, 300).map(parseWord).filter((w, i, a) => w.zh && a.findIndex(x => x.zh === w.zh) === i);
+}
+const norm = s => String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = []; for (let i = 0; i <= a.length; i++) d[i] = [i];
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function judge(guess, w) {
+  const g = norm(guess); if (!g) return 'no';
+  const zh = norm(w.zh), alts = [zh].concat(w.alts.map(norm)).filter(Boolean);
+  if (alts.includes(g)) return 'ok';
+  if (zh.length >= 2 && /[^\x00-\x7f]/.test(zh) && g.includes(zh) && g.length <= zh.length + 3) return 'ok';
+  for (const a of alts) {
+    if (/^[a-z0-9]+$/.test(a) && a.length >= 4 && lev(g, a) <= 1) return 'close';
+    if (!/^[a-z0-9]+$/.test(a) && a.length >= 2) {
+      let same = 0; for (const ch of new Set(a)) if (g.includes(ch)) same++;
+      if (same >= Math.ceil(a.length / 2) && Math.abs(g.length - a.length) <= 1) return 'close';
+    }
+  }
+  return 'no';
+}
+
+// ---------- canvas ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+let strokes = [];
+let tool = { c: COLORS[0], w: SIZES[1], eraser: false };
+function clearCanvas() { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); }
+function drawSeg(s, from) {
+  const p = s.p; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (p.length <= 2) { ctx.beginPath(); ctx.arc(p[0], p[1], s.w / 2, 0, Math.PI * 2); ctx.fill(); return; }
+  let i = Math.max(0, from - 2); i -= i % 2;
+  ctx.beginPath(); ctx.moveTo(p[i], p[i + 1]);
+  for (i += 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+  ctx.stroke();
+}
+function redraw() { clearCanvas(); strokes.forEach(s => drawSeg(s, 0)); }
+function cleanPts(p) {
+  if (!Array.isArray(p)) return [];
+  const out = []; for (let i = 0; i + 1 < p.length && i < 4000; i += 2) out.push(clamp(Math.round(+p[i] || 0), 0, 800), clamp(Math.round(+p[i + 1] || 0), 0, 600));
+  return out;
+}
+// returns sanitized message or null
+function applyDraw(m) {
+  if (m.t === 'sb') {
+    const c = COLORS.includes(m.c) ? m.c : '#111111', w = SIZES.concat([36]).includes(m.w) ? m.w : 10, p = cleanPts(m.p);
+    if (!p.length || strokes.length > 3000) return null;
+    const s = { id: m.id, c, w, p }; strokes.push(s); drawSeg(s, 0);
+    return { t: 'sb', id: m.id, c, w, p };
+  }
+  if (m.t === 'sp') {
+    let s = null; for (let i = strokes.length - 1; i >= 0; i--) if (strokes[i].id === m.id) { s = strokes[i]; break; }
+    const p = cleanPts(m.p); if (!s || !p.length || s.p.length > 20000) return null;
+    const from = s.p.length; s.p.push(...p); drawSeg(s, from);
+    return { t: 'sp', id: m.id, p };
+  }
+  if (m.t === 'undo') { strokes.pop(); redraw(); return { t: 'undo' }; }
+  if (m.t === 'clear') { strokes = []; redraw(); return { t: 'clear' }; }
+  return null;
+}
+clearCanvas();
+
+// drawer input
+let cur = null, pend = [], sid = 0, flushT = 0, lastX = 0, lastY = 0;
+function canDraw() { return V && V.ph === 'draw' && V.dr === myId; }
+function sendDraw(m) {
+  if (role === 'host') relayDraw('host', m);
+  else if (hostConn && hostConn.open) { try { hostConn.send(m); } catch (_) {} }
+}
+function pos(e) { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 800), Math.round((e.clientY - r.top) / r.height * 600)]; }
+function flush() { if (cur && pend.length) { sendDraw({ t: 'sp', id: cur, p: pend }); pend = []; } }
+cv.addEventListener('pointerdown', e => {
+  if (!canDraw()) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const [x, y] = pos(e); cur = ++sid; pend = []; lastX = x; lastY = y;
+  const m = { t: 'sb', id: cur, c: tool.eraser ? '#ffffff' : tool.c, w: tool.eraser ? 36 : tool.w, p: [x, y] };
+  applyDraw(m); sendDraw(m);
+  clearInterval(flushT); flushT = setInterval(flush, 50);
+});
+cv.addEventListener('pointermove', e => {
+  if (!cur) return;
+  if (!canDraw()) { cur = null; return; }
+  e.preventDefault();
+  const [x, y] = pos(e); if (Math.abs(x - lastX) + Math.abs(y - lastY) < 3) return;
+  lastX = x; lastY = y; pend.push(x, y); applyDraw({ t: 'sp', id: cur, p: [x, y] });
+});
+function endStroke() { if (!cur) return; flush(); cur = null; clearInterval(flushT); }
+cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', endStroke); cv.addEventListener('pointerleave', endStroke);
+
+function buildTools() {
+  const t = $('tools'); t.textContent = '';
+  COLORS.forEach(c => {
+    const b = el('button', 'sw'); b.style.background = c; b.setAttribute('aria-label', 'color ' + c);
+    b.onclick = () => { tool.c = c; tool.eraser = false; buildTools(); };
+    if (!tool.eraser && tool.c === c) b.classList.add('on'); t.append(b);
+  });
+  SIZES.forEach(w => {
+    const b = el('button', 'sz'); const i = el('i'); const d = Math.max(4, Math.round(w * 0.9)); i.style.width = d + 'px'; i.style.height = d + 'px';
+    b.append(i); b.setAttribute('aria-label', 'brush size ' + w);
+    b.onclick = () => { tool.w = w; buildTools(); };
+    if (tool.w === w) b.classList.add('on'); t.append(b);
+  });
+  const er = el('button', 'tb', '🧽 橡皮'); if (tool.eraser) er.classList.add('on');
+  er.onclick = () => { tool.eraser = !tool.eraser; buildTools(); };
+  const un = el('button', 'tb', '↩️ 撤销'); un.onclick = () => { if (!canDraw()) return; applyDraw({ t: 'undo' }); sendDraw({ t: 'undo' }); };
+  const cl = el('button', 'tb', '🗑️ 清空'); cl.onclick = () => { if (!canDraw()) return; applyDraw({ t: 'clear' }); sendDraw({ t: 'clear' }); };
+  t.append(er, un, cl);
+}
+buildTools();
+
+// ---------- shared view state ----------
+let V = null, myWord = null, deadline = 0, lastTurn = -1, chatN = 0;
+function addChat(c) {
+  const li = el('li', c.k || '');
+  if (c.k === 'g' || c.k === 'g me') { li.append(el('b', null, c.n + ': ')); li.append(document.createTextNode(c.m)); }
+  else li.textContent = c.m;
+  const ul = $('chat'); ul.prepend(li);
+  while (ul.children.length > 40) ul.lastChild.remove();
+}
+function onMsg(d) {
+  if (!d || typeof d !== 'object') return;
+  switch (d.t) {
+    case 'welcome': myId = d.id; break;
+    case 'full': showError('这个房间已经满了 This room is full.'); break;
+    case 'busy': showError('游戏进行中, 请等下一局。The game is starting a new turn, try joining again in a moment.'); break;
+    case 'kicked': showError('你被主持人移出房间了。You were removed from the room by the host. Scan the QR code again to rejoin.'); break;
+    case 'lobby':
+      V = null; $('chat').textContent = ''; show('wait'); renderLobbyList($('waitList'), d.list); break;
+    case 'st': onState(d.s); break;
+    case 'sync': lastTurn = d.turn; strokes = []; redraw(); (d.strokes || []).forEach(s => applyDraw({ t: 'sb', id: s.id, c: s.c, w: s.w, p: s.p })); break;
+    case 'opts': showOpts(d.w); break;
+    case 'word': myWord = d.w; renderHint(); break;
+    case 'chat': addChat(d); break;
+    case 'gr': onGuessResult(d); break;
+    case 'sb': case 'sp': case 'undo': case 'clear': if (role !== 'host') applyDraw(d); break;
+  }
+}
+function onState(s) {
+  const prev = V; V = s;
+  if (s.turn !== lastTurn) { lastTurn = s.turn; myWord = null; if (role !== 'host') { strokes = []; redraw(); } cur = null; }
+  deadline = Date.now() + (s.ms || 0);
+  if (s.ph === 'end') { renderFinal(s); return; }
+  show('game');
+  const di = s.list.find(p => p.id === s.dr);
+  $('gInfo').textContent = '第 ' + s.rd + '/' + s.rds + ' 轮 Round ' + s.rd + '/' + s.rds + ' · ✏️ ' + (di ? di.name : '') + (s.dr === myId ? ' (你 you)' : '');
+  const drawing = s.ph === 'draw' && s.dr === myId;
+  $('tools').classList.toggle('hidden', !drawing);
+  cv.classList.toggle('can', drawing);
+  const me = s.list.find(p => p.id === myId);
+  const canGuess = s.ph === 'draw' && s.dr !== myId && me && !me.g;
+  $('gform').classList.toggle('hidden', !canGuess);
+  if (canGuess && (!prev || prev.ph !== 'draw' || prev.turn !== s.turn)) { $('guess').value = ''; $('gstat').className = 'gstat hidden'; clearTimeout(gTimer); }
+  if (s.ph !== 'draw' && s.turn !== (prev && prev.turn)) { $('gstat').className = 'gstat hidden'; }
+  renderChips(s); renderHint(); renderOverlay(s);
+  $('manageBtn').classList.toggle('hidden', role !== 'host');
+  if (prev && prev.ph !== 'draw' && s.ph === 'draw' && s.dr === myId) { try { navigator.vibrate && navigator.vibrate(120); } catch (_) {} }
+}
+function renderChips(s) {
+  const c = $('chips'); c.textContent = '';
+  s.list.slice().sort((a, b) => b.sc - a.sc).forEach(p => {
+    const ch = el('div', 'chip' + (p.id === s.dr ? ' dr' : '') + (p.g ? ' g' : '') + (p.id === myId ? ' me' : '') + (p.off ? ' off' : ''));
+    ch.append(el('span', null, p.id === s.dr ? '✏️' : p.g ? '✅' : p.off ? '🔴' : '👤'), el('span', 'n', p.name), el('b', null, p.sc));
+    c.append(ch);
+  });
+}
+function renderHint() {
+  const h = $('hint'); h.textContent = ''; h.classList.remove('mine');
+  if (!V) return;
+  if (V.ph === 'choose') { h.textContent = '…'; return; }
+  if (V.ph === 'reveal') { h.textContent = V.word ? V.word.zh + (V.word.en ? ' · ' + V.word.en : '') : ''; h.classList.add('mine'); return; }
+  if (myWord) { h.classList.add('mine'); h.textContent = (V.dr === myId ? '请画 Draw: ' : '✅ ') + myWord.zh + (myWord.en ? ' · ' + myWord.en : ''); return; }
+  if (V.hint) {
+    h.append(document.createTextNode(V.hint.zh + '  (' + V.hint.zn + ' 字)'));
+    if (V.hint.en) h.append(el('span', 'en', 'EN: ' + V.hint.en));
+  }
+}
+function renderOverlay(s) {
+  const o = $('overlay');
+  if (s.ph === 'draw') { o.classList.add('hidden'); return; }
+  if (s.ph === 'choose') {
+    if (s.dr === myId && o.dataset.turn === String(s.turn) && o.dataset.kind === 'opts') return; // keep options
+    o.textContent = ''; o.dataset.turn = s.turn; o.dataset.kind = 'wait';
+    const di = s.list.find(p => p.id === s.dr);
+    o.append(el('div', 'big', '✏️'), el('h2', null, (di ? di.name : '?') + ' 正在选词…'), el('p', null, 'is choosing a word to draw'));
+    o.classList.remove('hidden'); return;
+  }
+  if (s.ph === 'reveal') {
+    o.textContent = ''; o.dataset.kind = 'reveal';
+    o.append(el('p', null, s.why || '时间到! Time\'s up!'), el('p', null, '答案 The answer was'));
+    o.append(el('div', 'big', s.word ? s.word.zh : ''));
+    if (s.word && s.word.en) o.append(el('div', null, s.word.en));
+    const ul = el('ul', 'gains'); const g = s.gains || {};
+    const ids = Object.keys(g).sort((a, b) => g[b] - g[a]);
+    if (!ids.length) ul.append(el('li', null, '没人猜中 Nobody got it 😅'));
+    ids.forEach(id => { const p = s.list.find(x => x.id === id); if (!p) return; const li = el('li'); li.append(el('span', null, (id === s.dr ? '✏️ ' : '✅ ') + p.name), el('span', 'p', '+' + g[id])); ul.append(li); });
+    o.append(ul); o.classList.remove('hidden');
+  }
+}
+function showOpts(ws) {
+  const o = $('overlay'); o.textContent = ''; o.dataset.kind = 'opts'; o.dataset.turn = V ? V.turn : '';
+  o.append(el('h2', null, '轮到你画了! Your turn to draw'), el('p', null, '选一个词 Pick a word'));
+  ws.forEach((w, i) => {
+    const b = el('button', 'opt primary', w.zh); if (w.en) b.append(el('small', null, w.en));
+    b.onclick = () => { o.textContent = ''; o.append(el('h2', null, '准备… Get ready…')); if (role === 'host') hostPick('host', i); else hostConn.send({ t: 'pick', i }); };
+    o.append(b);
+  });
+  o.classList.remove('hidden');
+  try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (_) {}
+}
+let gTimer = 0;
+function gStat(cls, msg) { const g = $('gstat'); g.className = 'gstat ' + cls; g.textContent = msg; }
+function submitGuess() {
+  const m = ($('guess').value || '').trim().slice(0, 30);
+  if (!m) { gStat('no', '请先输入答案 Type a guess first'); $('guess').focus(); return; }
+  $('guess').value = '';
+  addChat({ k: 'g me', n: '我 Me', m });
+  gStat('', '⏳ 「' + m + '」 发送中… Sending…');
+  clearTimeout(gTimer);
+  gTimer = setTimeout(() => gStat('no', '⚠️ 主持人没回应, 请检查网络 No reply from host — check your connection'), 4000);
+  if (role === 'host') hostGuess('host', m);
+  else if (hostConn && hostConn.open) { try { hostConn.send({ t: 'guess', m }); } catch (_) { gStat('no', '⚠️ 发送失败 Could not send'); } }
+  else { clearTimeout(gTimer); gStat('no', '⚠️ 已断线 Disconnected from host'); }
+  $('guess').focus();
+}
+$('guessBtn').onclick = e => { e.preventDefault(); submitGuess(); };
+$('guess').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitGuess(); } });
+function onGuessResult(d) {
+  clearTimeout(gTimer);
+  const m = String(d.m || '');
+  if (d.r === 'ok') gStat('ok', '✅ 答对了! Correct! +' + (d.pts || 0));
+  else if (d.r === 'close') gStat('close', '🔥 「' + m + '」 很接近了! So close!');
+  else if (d.r === 'late') gStat('no', '⏰ 现在不能猜 Guessing is closed right now');
+  else gStat('no', '❌ 「' + m + '」 不对, 再猜! Not it, try again');
+}
+setInterval(() => {
+  if (!V || V.ph === 'end') return;
+  const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  $('timer').textContent = s;
+  $('timer').classList.toggle('low', V.ph === 'draw' && s <= 10);
+}, 200);
+function renderFinal(s) {
+  show('final');
+  const ol = $('podium'); ol.textContent = '';
+  const medals = ['🥇', '🥈', '🥉'];
+  s.list.slice().sort((a, b) => b.sc - a.sc).forEach((p, i) => {
+    const li = el('li'); li.append(el('span', null, medals[i] || (i + 1) + '.'), el('span', 'nm', p.name + (p.id === myId ? ' (你 you)' : '')), el('span', null, p.sc));
+    ol.append(li);
+  });
+  $('againBtn').classList.toggle('hidden', role !== 'host');
+  $('finalWait').classList.toggle('hidden', role === 'host');
+}
+function renderLobbyList(ul, list, onKick, offline) {
+  ul.textContent = '';
+  list.forEach((p, i) => {
+    const li = el('li');
+    li.append(el('span', 'num', i + 1), el('span', 'nm', p.name + (p.id === myId ? ' (你 you)' : '') + (p.id === 'host' ? ' ⭐' : '')));
+    if (offline && offline(p.id)) li.append(el('span', 'off', '🔴 离线'));
+    if (p.sc != null && V) li.append(el('span', 'sc', p.sc));
+    if (onKick && p.id !== 'host') { const k = el('button', 'kick', '✕'); k.setAttribute('aria-label', 'remove player'); k.onclick = e => { e.stopPropagation(); onKick(p); }; li.append(k); }
+    ul.append(li);
+  });
+}
+
+// ================= HOST =================
+const players = new Map(); // id -> {id,name,conn,seen,sc,g}
+const oldScores = {};
+let G = { ph: 'lobby', turn: 0 }, pool = [], queue = [], hintTimer = null;
+function hostGame() {
+  role = 'host'; roomCode = randCode();
+  $('connText').textContent = 'Creating your room…'; show('connecting');
+  peer = new Peer(PREFIX + roomCode);
+  peer.on('open', () => {
+    myId = 'host';
+    if (!players.has('host')) players.set('host', { id: 'host', name: getName(), conn: null, seen: Date.now(), sc: 0, g: false });
+    setupInvite(); show('lobby'); hostLobby();
+    setInterval(hostTick, 250);
+  });
+  peer.on('connection', conn => {
+    conn.on('data', d => onHostData(conn, d));
+    conn.on('close', () => { if (players.has(conn.peer)) removePlayer(conn.peer, ' 离开了 left'); });
+    conn.on('error', () => { const p = players.get(conn.peer); if (p) p.seen = 0; });
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (_) {} });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id' && !myId) { peer.destroy(); hostGame(); return; }
+    if (myId) { if (e.type !== 'peer-unavailable') toast('Network hiccup: ' + e.type); return; }
+    showError('Could not create a room (' + e.type + '). Check your internet connection and try again.');
+  });
+}
+function setupInvite() {
+  const url = joinUrl(); let src = '';
+  try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); src = qr.createDataURL(8, 2); } catch (_) {}
+  if (src) $('qrImg').src = src; else $('qrImg').classList.add('hidden');
+  $('roomCode').textContent = roomCode; $('joinLink').textContent = url;
+  $('fileWarn').classList.toggle('hidden', location.protocol !== 'file:');
+}
+const isOffline = id => { const p = players.get(id); return !p || (id !== 'host' && Date.now() - (p.seen || 0) > 10000); };
+function sendTo(id, m) {
+  if (id === 'host') { onMsg(m); return; }
+  const p = players.get(id); if (p && p.conn && p.conn.open) { try { p.conn.send(m); } catch (_) {} }
+}
+function broadcast(m, except) { for (const id of players.keys()) if (id !== except) sendTo(id, m); }
+function pubList() { return [...players.values()].map(p => ({ id: p.id, name: p.name, sc: p.sc, g: p.g, off: isOffline(p.id) })); }
+let lobbyKey = '';
+function hostLobby(quiet) {
+  const list = pubList();
+  const key = list.map(p => p.id + p.name + p.off).join('|');
+  if (quiet && key === lobbyKey) return; lobbyKey = key;
+  $('lobbyCount').textContent = '玩家 Players: ' + list.length + ' / ' + MAXP;
+  renderLobbyList($('lobbyList'), list, kickAsk, isOffline);
+  $('startBtn').disabled = list.length < MINP;
+  $('startHint').textContent = list.length < MINP ? '至少需要 ' + MINP + ' 位玩家 Need at least ' + MINP + ' players.' : '人到齐就按开始! Tap Start when everyone is in. Late players can still join during the game.';
+  broadcast({ t: 'lobby', list }, 'host');
+}
+function onHostData(conn, d) {
+  if (!d || typeof d !== 'object') return;
+  const id = conn.peer, p = players.get(id);
+  if (p) p.seen = Date.now();
+  if (d.t === 'join') {
+    if (p) return;
+    if (players.size >= MAXP) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); return; }
+    let name = String(d.name || '').trim().slice(0, 14) || 'Player';
+    const taken = new Set([...players.values()].map(x => x.name));
+    let nm = name, k = 2; while (taken.has(nm)) nm = name.slice(0, 12) + k++;
+    const sc = oldScores[nm] || 0; delete oldScores[nm];
+    players.set(id, { id, name: nm, conn, seen: Date.now(), sc, g: false });
+    conn.send({ t: 'welcome', id });
+    toast(nm + ' joined');
+    if (G.ph === 'lobby') hostLobby();
+    else {
+      broadcast({ t: 'chat', k: 'sys', m: '👋 ' + nm + ' 加入了 joined' });
+      conn.send({ t: 'sync', turn: G.turn, strokes });
+      pushState();
+    }
+    return;
+  }
+  if (!p) return;
+  if (d.t === 'guess') hostGuess(id, String(d.m || '').slice(0, 30));
+  else if (d.t === 'pick') hostPick(id, d.i | 0);
+  else if (d.t === 'sb' || d.t === 'sp' || d.t === 'undo' || d.t === 'clear') relayDraw(id, d);
+}
+function relayDraw(from, m) {
+  if (G.ph !== 'draw' || G.dr !== from) return;
+  const clean = from === 'host' ? m : applyDraw(m);
+  if (clean) broadcast(clean, from);
+}
+function kickAsk(p) {
+  modal([el('h2', null, '移除玩家? Remove player?'), el('p', null, p.name + ' will be removed from the room.')], '移除 Remove', () => kick(p.id));
+}
+function kick(id) {
+  const p = players.get(id); if (!p || id === 'host') return;
+  if (p.conn) { try { p.conn.send({ t: 'kicked' }); } catch (_) {} setTimeout(() => { try { p.conn.close(); } catch (_) {} }, 300); }
+  removePlayer(id, ' 被移除 was removed');
+}
+function removePlayer(id, why) {
+  const p = players.get(id); if (!p || id === 'host') return;
+  players.delete(id);
+  if (G.ph !== 'lobby' && p.sc) oldScores[p.name] = p.sc;
+  toast(p.name + why);
+  if (G.ph === 'lobby') { hostLobby(); return; }
+  broadcast({ t: 'chat', k: 'sys', m: '🚪 ' + p.name + why });
+  if (players.size < MINP && G.ph !== 'end') { endGame(); return; }
+  if (G.dr === id && (G.ph === 'choose' || G.ph === 'draw')) { endTurn('✏️ ' + p.name + ' 离开了 The drawer left'); return; }
+  if (G.ph === 'draw' && allGuessed()) { endTurn('🎉 全部猜中! Everyone got it!'); return; }
+  pushState();
+}
+$('manageBtn').onclick = () => {
+  const ul = el('ol', 'plist');
+  renderLobbyList(ul, pubList(), p => { $('modal').classList.add('hidden'); kickAsk(p); }, isOffline);
+  modal([el('h2', null, '👥 玩家 Players'), el('p', 'help', 'Tap ✕ to remove a player who left.'), ul], '', null, '关闭 Close');
+};
+
+function startGame() {
+  if (players.size < MINP) return;
+  const mode = $('wordMode').value, custom = parseCustom();
+  pool = shuffle((mode === 'custom' ? custom : mode === 'mix' ? WORDS.map(parseWord).concat(custom) : WORDS.map(parseWord)).slice());
+  for (const p of players.values()) { p.sc = 0; p.g = false; }
+  for (const k of Object.keys(oldScores)) delete oldScores[k];
+  G = { ph: 'choose', turn: 0, rd: 1, rds: rounds, dur: (+$('dur').value || 80) * 1000, dr: null, end: 0 };
+  queue = shuffle([...players.keys()]);
+  $('chat').textContent = '';
+  broadcast({ t: 'chat', k: 'sys', m: '🎨 游戏开始! Game start!' });
+  nextTurn();
+}
+function takeWords(n) {
+  const out = []; let guard = 0;
+  while (out.length < n && guard++ < 50) {
+    if (!pool.length) { const m = $('wordMode').value; pool = shuffle((m === 'custom' ? parseCustom() : WORDS.map(parseWord))); if (!pool.length) pool = shuffle(WORDS.map(parseWord)); }
+    const w = pool.pop(); if (!out.some(x => x.zh === w.zh)) out.push(w);
+  }
+  return out;
+}
+function nextTurn() {
+  let next = null;
+  while (!next) {
+    while (queue.length && !players.has(queue[0])) queue.shift();
+    if (queue.length) { next = queue.shift(); break; }
+    G.rd++;
+    if (G.rd > G.rds) { endGame(); return; }
+    queue = shuffle([...players.keys()]);
+  }
+  G.turn++; G.dr = next; G.ph = 'choose'; G.end = Date.now() + CHOOSE_MS; G.word = null; G.gains = {}; G.why = '';
+  G.opts = takeWords(3);
+  for (const p of players.values()) p.g = false;
+  strokes = []; redraw(); broadcast({ t: 'clear' }, 'host');
+  pushState();
+  sendTo(G.dr, { t: 'opts', w: G.opts.map(w => ({ zh: w.zh, en: w.en })) });
+}
+function hostPick(from, i) {
+  if (G.ph !== 'choose' || from !== G.dr) return;
+  G.word = G.opts[clamp(i, 0, G.opts.length - 1)];
+  G.ph = 'draw'; G.start = Date.now(); G.end = G.start + G.dur;
+  G.shownZh = new Set(); G.shownEn = new Set(); G.hintStep = 0;
+  sendTo(G.dr, { t: 'word', w: { zh: G.word.zh, en: G.word.en } });
+  const dn = players.get(G.dr);
+  broadcast({ t: 'chat', k: 'sys', m: '✏️ ' + (dn ? dn.name : '') + ' 开始画了! is drawing now' });
+  pushState();
+}
+function maskZh() { return [...G.word.zh].map((ch, i) => G.shownZh.has(i) ? ch : '＿').join(''); }
+function maskEn() { return G.word.en ? [...G.word.en].map((ch, i) => ch === ' ' ? '  ' : G.shownEn.has(i) ? ch : '_').join(' ') : ''; }
+function revealOne() {
+  const zh = [...G.word.zh], zi = zh.map((_, i) => i).filter(i => !G.shownZh.has(i));
+  if (zi.length > 1) G.shownZh.add(zi[Math.floor(Math.random() * zi.length)]);
+  const en = [...G.word.en], ei = en.map((c, i) => i).filter(i => en[i] !== ' ' && !G.shownEn.has(i));
+  const nReveal = Math.max(1, Math.floor(en.length / 4));
+  for (let k = 0; k < nReveal && ei.length > 1; k++) G.shownEn.add(ei.splice(Math.floor(Math.random() * ei.length), 1)[0]);
+}
+function hostGuess(from, m) {
+  const p = players.get(from);
+  if (G.ph !== 'draw' || from === G.dr || !p || p.g || !m) {
+    sendTo(from, { t: 'gr', r: 'late', m });
+    if (p && m && G.ph !== 'draw') broadcast({ t: 'chat', k: 'g', n: p.name, m }, from);
+    return;
+  }
+  const r = judge(m, G.word);
+  if (r === 'ok') {
+    const left = Math.max(0, G.end - Date.now()) / G.dur;
+    const order = [...players.values()].filter(x => x.g).length;
+    const pts = Math.max(20, Math.round((40 + 60 * left - order * 5) / 5) * 5);
+    p.g = true; p.sc += pts; G.gains[from] = (G.gains[from] || 0) + pts;
+    const d = players.get(G.dr); if (d) { d.sc += 20; G.gains[G.dr] = (G.gains[G.dr] || 0) + 20; }
+    sendTo(from, { t: 'gr', r: 'ok', m, pts });
+    broadcast({ t: 'chat', k: 'ok', m: '✅ ' + p.name + ' 猜对了! got it! (+' + pts + ')' });
+    sendTo(from, { t: 'word', w: { zh: G.word.zh, en: G.word.en } });
+    try { if (from === 'host' && navigator.vibrate) navigator.vibrate(100); } catch (_) {}
+    if (allGuessed()) endTurn('🎉 全部猜中! Everyone got it!'); else pushState();
+  } else if (r === 'close') {
+    sendTo(from, { t: 'gr', r: 'close', m });
+    sendTo(from, { t: 'chat', k: 'close', m: '🔥 "' + m + '" 很接近了! So close!' });
+  } else {
+    sendTo(from, { t: 'gr', r: 'no', m });
+    broadcast({ t: 'chat', k: 'g', n: p.name, m }, from);
+  }
+}
+function allGuessed() { const gs = [...players.values()].filter(p => p.id !== G.dr); return gs.length > 0 && gs.every(p => p.g); }
+function endTurn(why) {
+  if (G.ph !== 'choose' && G.ph !== 'draw') return;
+  if (!G.word) G.word = G.opts[0];
+  G.ph = 'reveal'; G.end = Date.now() + REVEAL_MS; G.why = why || '⏰ 时间到! Time\'s up!';
+  pushState();
+}
+function endGame() { G.ph = 'end'; pushState(); }
+function pushState() {
+  const s = { ph: G.ph, turn: G.turn, rd: G.rd, rds: G.rds, dr: G.dr, ms: Math.max(0, (G.end || 0) - Date.now()), list: pubList() };
+  if (G.ph === 'draw') s.hint = { zh: maskZh(), zn: [...G.word.zh].length, en: maskEn() };
+  if (G.ph === 'reveal' || G.ph === 'end') { if (G.word) s.word = { zh: G.word.zh, en: G.word.en }; s.gains = G.gains; s.why = G.why; }
+  broadcast({ t: 'st', s });
+}
+let offKey = '';
+function hostTick() {
+  const now = Date.now();
+  players.get('host').seen = now;
+  for (const p of players.values()) if (p.id !== 'host' && p.seen && now - p.seen > 30000) { removePlayer(p.id, ' 掉线了 disconnected'); return; }
+  if (G.ph === 'lobby') { hostLobby(true); return; }
+  const ok = pubList().map(p => p.off).join(); if (ok !== offKey) { offKey = ok; if (G.ph !== 'end') pushState(); }
+  if (G.ph === 'choose' && now >= G.end) { hostPick(G.dr, Math.floor(Math.random() * 3)); }
+  else if (G.ph === 'draw') {
+    const f = (now - G.start) / G.dur;
+    const want = f >= 0.75 ? 2 : f >= 0.45 ? 1 : 0;
+    if (want > G.hintStep) { G.hintStep = want; revealOne(); pushState(); broadcast({ t: 'chat', k: 'sys', m: '💡 提示 Hint revealed' }); }
+    if (now >= G.end) endTurn();
+  } else if (G.ph === 'reveal' && now >= G.end) nextTurn();
+}
+$('startBtn').onclick = startGame;
+$('againBtn').onclick = () => {
+  G = { ph: 'lobby', turn: G.turn }; V = null;
+  for (const p of players.values()) { p.sc = 0; p.g = false; }
+  show('lobby'); lobbyKey = ''; hostLobby();
+};
+
+// ================= CLIENT =================
+function joinGame(code) {
+  role = 'client'; roomCode = code;
+  $('connText').textContent = 'Joining room ' + code + '…'; show('connecting');
+  peer = new Peer();
+  const timeout = setTimeout(() => { if (!hostConn || !hostConn.open) showError('Could not reach the host. Make sure the host still has the game open. Some office or school Wi-Fi blocks direct connections — try mobile data.'); }, 15000);
+  peer.on('open', () => {
+    hostConn = peer.connect(PREFIX + code, { reliable: true });
+    hostConn.on('open', () => {
+      clearTimeout(timeout); hostConn.send({ t: 'join', name: getName() }); show('wait');
+      setInterval(() => { if (hostConn.open) { try { hostConn.send({ t: 'ping' }); } catch (_) {} } }, 3000);
+    });
+    hostConn.on('data', onMsg);
+    hostConn.on('close', () => { if (!dead) showError('The host has left the game.'); });
+  });
+  peer.on('error', e => {
+    clearTimeout(timeout);
+    if (e.type === 'peer-unavailable') showError('Room ' + code + ' was not found. Check the code, or ask the host to show the QR code again.');
+    else if (!hostConn || !hostConn.open) showError('Connection problem (' + e.type + '). Please try again.');
+    else toast('Network hiccup: ' + e.type);
+  });
+}
+})();
+</script>
+</body>
+</html>
