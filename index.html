@@ -50,6 +50,7 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 .timer.low{color:#fff;background:var(--danger)}
 .hint{font-size:22px;font-weight:900;letter-spacing:3px;margin:4px 0 8px;min-block-size:30px;word-break:break-word}
 .hint .en{display:block;font-size:15px;letter-spacing:4px;color:var(--muted);font-weight:700}
+.hint .cat{display:inline-block;margin-block-start:4px;font-size:16px;letter-spacing:1px;color:#2a1a00;background:var(--accent);padding:3px 12px;border-radius:14px}
 .hint.mine{color:var(--ok);letter-spacing:1px}
 .cwrap{position:relative;inline-size:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #cv{position:absolute;inset:0;inline-size:100%;block-size:100%;touch-action:none;display:block}
@@ -72,7 +73,26 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 .gform{display:flex;gap:6px;margin:8px 0 4px}
 .gform input{flex:1;margin:0;text-align:start}
 .gform button{inline-size:auto;margin:0;padding:0 16px}
- .gstat{font-size:16px;font-weight:800;padding:8px;border-radius:10px;margin:4px 0;background:#1b2a50}
+ .mute{background:#1b2a50;font-size:18px;padding:4px 8px}
+.tally{font-size:14px;font-weight:800;white-space:nowrap}
+.react{display:flex;gap:8px;margin:6px 0}
+.react button{margin:0;padding:10px;font-size:16px}
+.react button.flower{background:#8a1f4a}
+.react button.egg{background:#6b5a1a}
+.react button:disabled{opacity:.4}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.fly{position:absolute;font-size:48px;line-height:1;margin:-24px 0 0 -24px;animation:flyIn .5s ease-out forwards}
+.fly.f{animation:flyIn .5s ease-out forwards,bloom 1.6s .5s ease-in forwards}
+@keyframes flyIn{from{transform:translateY(320px) scale(.4) rotate(-200deg);opacity:.6}to{transform:translateY(0) scale(1.1) rotate(0);opacity:1}}
+@keyframes bloom{0%{transform:scale(1.1)}30%{transform:scale(1.6)}100%{transform:translateY(-60px) scale(1.3);opacity:0}}
+.splat{position:absolute;inline-size:110px;block-size:90px;margin:-45px 0 0 -55px;border-radius:48% 52% 45% 55%/55% 45% 58% 42%;background:radial-gradient(circle at 50% 50%,#ffb300 0 22%,#fff8dc 24% 60%,rgba(255,248,220,.85) 62%);box-shadow:18px 22px 0 -12px #fff8dc,-24px -10px 0 -14px #fff8dc,30px -18px 0 -16px #fff8dc;animation:splat 3.2s ease-out forwards}
+.splat::after{content:"💥";position:absolute;inset-block-start:-14px;inset-inline-end:-8px;font-size:26px;animation:pop .4s forwards}
+@keyframes splat{0%{transform:scale(.2)}10%{transform:scale(1.15)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(30px) scale(1,1.15)}}
+@keyframes pop{to{opacity:0;transform:scale(1.8)}}
+.fromName{position:absolute;font-size:12px;font-weight:800;color:#222;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:8px;transform:translate(-50%,30px);white-space:nowrap;animation:fadeOut 2s forwards}
+@keyframes fadeOut{70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.fly,.fly.f,.splat{animation-duration:.01s,1.5s}}
+.gstat{font-size:16px;font-weight:800;padding:8px;border-radius:10px;margin:4px 0;background:#1b2a50}
 .gstat.no{background:#5a1d33}.gstat.close{background:#7a4b00}.gstat.ok{background:#1f6b45}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .chip{background:var(--chip);border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;max-inline-size:100%}
@@ -130,7 +150,7 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
       <option value="mix">内置 + 自己的 Both</option>
     </select>
     <div id="customBox" class="hidden">
-      <textarea id="customWords" placeholder="One word per line or separated by commas. Optional English after a slash, e.g.&#10;老板/boss&#10;加班/overtime&#10;咖啡机"></textarea>
+      <textarea id="customWords" placeholder="One word per line or separated by commas. Optional English after / and hint after #, e.g.&#10;老板/boss#公司人物&#10;加班/overtime#上班的事&#10;咖啡机#办公室用品"></textarea>
     </div>
     <button id="hostBtn" class="primary">开房间 Host a new game</button>
   </section>
@@ -162,13 +182,17 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 
   <section id="game" class="hidden">
     <div class="panel" style="padding:12px">
-      <div class="topbar"><div class="info" id="gInfo"></div><div class="timer" id="timer">--</div></div>
+      <div class="topbar"><div class="info" id="gInfo"></div><div class="tally" id="tally"></div><button id="muteBtn" class="tb mute" type="button" aria-label="sound on or off">🔊</button><div class="timer" id="timer">--</div></div>
       <div class="hint" id="hint"></div>
-      <div class="cwrap"><canvas id="cv" width="800" height="600"></canvas><div id="overlay" class="overlay hidden"></div></div>
+      <div class="cwrap"><canvas id="cv" width="800" height="600"></canvas><div id="fx" class="fx"></div><div id="overlay" class="overlay hidden"></div></div>
       <div id="tools" class="tools hidden"></div>
       <div id="gform" class="gform hidden">
         <input id="guess" maxlength="30" placeholder="输入答案 Type your guess…" enterkeyhint="send" autocomplete="off">
         <button id="guessBtn" class="primary" type="button">猜 Guess</button>
+      </div>
+      <div id="react" class="react hidden">
+        <button id="flowerBtn" type="button" class="flower">🌹 送花 Flower</button>
+        <button id="eggBtn" type="button" class="egg">🥚 丢鸡蛋 Egg</button>
       </div>
       <div id="gstat" class="gstat hidden"></div>
       <ul class="chat" id="chat"></ul>
@@ -217,22 +241,30 @@ const CHOOSE_MS = 15000, REVEAL_MS = 6000;
 const COLORS = ['#111111', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#8d6e63', '#ec407a', '#ffffff'];
 const SIZES = [4, 10, 22];
 const WORDS = [
-  '苹果/apple','香蕉/banana','西瓜/watermelon','葡萄/grapes|grape','草莓/strawberry','菠萝/pineapple','汉堡/hamburger|burger','披萨/pizza',
-  '冰淇淋/ice cream','蛋糕/cake','寿司/sushi','面条/noodles|noodle','饺子/dumpling|dumplings','鸡蛋/egg','薯条/fries|french fries','爆米花/popcorn',
-  '珍珠奶茶/bubble tea|boba','咖啡/coffee','热狗/hot dog|hotdog','甜甜圈/donut|doughnut','棒棒糖/lollipop','榴莲/durian','椰子/coconut','辣椒/chili|chilli',
-  '猫/cat','狗/dog','兔子/rabbit|bunny','大象/elephant','长颈鹿/giraffe','熊猫/panda','企鹅/penguin','狮子/lion','老虎/tiger','猴子/monkey',
-  '蛇/snake','鱼/fish','鲨鱼/shark','章鱼/octopus','螃蟹/crab','蝴蝶/butterfly','蜘蛛/spider','鸡/chicken','猪/pig','牛/cow',
-  '马/horse','恐龙/dinosaur','乌龟/turtle','蜗牛/snail','青蛙/frog','猫头鹰/owl','袋鼠/kangaroo','斑马/zebra','鲸鱼/whale','蜜蜂/bee',
-  '手机/phone|mobile phone','电脑/computer|laptop','电视/tv|television','雨伞/umbrella','眼镜/glasses','钥匙/key','剪刀/scissors','牙刷/toothbrush',
-  '椅子/chair','床/bed','灯泡/light bulb|bulb','时钟/clock','书/book','铅笔/pencil','吉他/guitar','钢琴/piano','相机/camera','耳机/headphones|earphones',
-  '背包/backpack|bag','帽子/hat|cap','鞋子/shoes|shoe','袜子/socks|sock','领带/tie','戒指/ring','皇冠/crown','气球/balloon','礼物/gift|present','蜡烛/candle',
-  '马桶/toilet','镜子/mirror','门/door','窗户/window','风筝/kite','锤子/hammer','牙齿/tooth|teeth','眼睛/eye|eyes','鼻子/nose','耳朵/ear|ears',
-  '汽车/car','飞机/airplane|plane|aeroplane','火车/train','船/boat|ship','自行车/bicycle|bike','火箭/rocket','直升机/helicopter','巴士/bus','摩托车/motorcycle|motorbike','潜水艇/submarine',
-  '太阳/sun','月亮/moon','星星/star','彩虹/rainbow','云/cloud','雪人/snowman','火山/volcano','山/mountain','树/tree','花/flower',
-  '房子/house','城堡/castle','桥/bridge','金字塔/pyramid','灯塔/lighthouse','帐篷/tent','沙滩/beach','岛/island','闪电/lightning','龙卷风/tornado',
-  '足球/soccer|football','篮球/basketball','游泳/swimming|swim','跑步/running|run','睡觉/sleeping|sleep','跳舞/dancing|dance','唱歌/singing|sing','钓鱼/fishing',
-  '医生/doctor','警察/police|policeman','厨师/chef|cook','老师/teacher','宇航员/astronaut','海盗/pirate','机器人/robot','外星人/alien','鬼/ghost','美人鱼/mermaid',
-  '超人/superman','圣诞老人/santa|santa claus','圣诞树/christmas tree','骷髅/skeleton|skull','天使/angel','巫婆/witch','忍者/ninja','国王/king','公主/princess','小丑/clown'
+  // 🍉 水果 Fruit
+  '苹果/apple#🍉 水果 Fruit','香蕉/banana#🍉 水果 Fruit','西瓜/watermelon#🍉 水果 Fruit','葡萄/grapes|grape#🍉 水果 Fruit','草莓/strawberry#🍉 水果 Fruit','菠萝/pineapple#🍉 水果 Fruit','榴莲/durian#🍉 水果 Fruit','椰子/coconut#🍉 水果 Fruit',
+  // 🍔 食物 Food & drink
+  '汉堡/hamburger|burger#🍔 食物 Food & drink','披萨/pizza#🍔 食物 Food & drink','冰淇淋/ice cream#🍔 食物 Food & drink','蛋糕/cake#🍔 食物 Food & drink','寿司/sushi#🍔 食物 Food & drink','面条/noodles|noodle#🍔 食物 Food & drink','饺子/dumpling|dumplings#🍔 食物 Food & drink','鸡蛋/egg#🍔 食物 Food & drink','薯条/fries|french fries#🍔 食物 Food & drink','爆米花/popcorn#🍔 食物 Food & drink','珍珠奶茶/bubble tea|boba#🍔 食物 Food & drink','咖啡/coffee#🍔 食物 Food & drink','热狗/hot dog|hotdog#🍔 食物 Food & drink','甜甜圈/donut|doughnut#🍔 食物 Food & drink','棒棒糖/lollipop#🍔 食物 Food & drink','辣椒/chili|chilli#🍔 食物 Food & drink',
+  // 🐾 动物 Animal
+  '猫/cat#🐾 动物 Animal','狗/dog#🐾 动物 Animal','兔子/rabbit|bunny#🐾 动物 Animal','大象/elephant#🐾 动物 Animal','长颈鹿/giraffe#🐾 动物 Animal','熊猫/panda#🐾 动物 Animal','企鹅/penguin#🐾 动物 Animal','狮子/lion#🐾 动物 Animal','老虎/tiger#🐾 动物 Animal','猴子/monkey#🐾 动物 Animal','蛇/snake#🐾 动物 Animal','鱼/fish#🐾 动物 Animal','鲨鱼/shark#🐾 动物 Animal','章鱼/octopus#🐾 动物 Animal','螃蟹/crab#🐾 动物 Animal','蝴蝶/butterfly#🐾 动物 Animal','蜘蛛/spider#🐾 动物 Animal','鸡/chicken#🐾 动物 Animal','猪/pig#🐾 动物 Animal','牛/cow#🐾 动物 Animal','马/horse#🐾 动物 Animal','恐龙/dinosaur#🐾 动物 Animal','乌龟/turtle#🐾 动物 Animal','蜗牛/snail#🐾 动物 Animal','青蛙/frog#🐾 动物 Animal','猫头鹰/owl#🐾 动物 Animal','袋鼠/kangaroo#🐾 动物 Animal','斑马/zebra#🐾 动物 Animal','鲸鱼/whale#🐾 动物 Animal','蜜蜂/bee#🐾 动物 Animal',
+  // 🏠 日常用品 Everyday object
+  '手机/phone|mobile phone#🏠 日常用品 Everyday object','电脑/computer|laptop#🏠 日常用品 Everyday object','电视/tv|television#🏠 日常用品 Everyday object','雨伞/umbrella#🏠 日常用品 Everyday object','眼镜/glasses#🏠 日常用品 Everyday object','钥匙/key#🏠 日常用品 Everyday object','剪刀/scissors#🏠 日常用品 Everyday object','牙刷/toothbrush#🏠 日常用品 Everyday object','椅子/chair#🏠 日常用品 Everyday object','床/bed#🏠 日常用品 Everyday object','灯泡/light bulb|bulb#🏠 日常用品 Everyday object','时钟/clock#🏠 日常用品 Everyday object','书/book#🏠 日常用品 Everyday object','铅笔/pencil#🏠 日常用品 Everyday object','相机/camera#🏠 日常用品 Everyday object','耳机/headphones|earphones#🏠 日常用品 Everyday object','背包/backpack|bag#🏠 日常用品 Everyday object','马桶/toilet#🏠 日常用品 Everyday object','镜子/mirror#🏠 日常用品 Everyday object','门/door#🏠 日常用品 Everyday object','窗户/window#🏠 日常用品 Everyday object','锤子/hammer#🏠 日常用品 Everyday object',
+  // 👕 穿戴配饰 Clothing & accessory
+  '帽子/hat|cap#👕 穿戴配饰 Clothing & accessory','鞋子/shoes|shoe#👕 穿戴配饰 Clothing & accessory','袜子/socks|sock#👕 穿戴配饰 Clothing & accessory','领带/tie#👕 穿戴配饰 Clothing & accessory','戒指/ring#👕 穿戴配饰 Clothing & accessory','皇冠/crown#👕 穿戴配饰 Clothing & accessory',
+  // 🎉 节日玩具乐器 Party, toy & music
+  '吉他/guitar#🎉 节日玩具乐器 Party, toy & music','钢琴/piano#🎉 节日玩具乐器 Party, toy & music','气球/balloon#🎉 节日玩具乐器 Party, toy & music','礼物/gift|present#🎉 节日玩具乐器 Party, toy & music','蜡烛/candle#🎉 节日玩具乐器 Party, toy & music','风筝/kite#🎉 节日玩具乐器 Party, toy & music','圣诞树/christmas tree#🎉 节日玩具乐器 Party, toy & music',
+  // 👃 身体部位 Body part
+  '牙齿/tooth|teeth#👃 身体部位 Body part','眼睛/eye|eyes#👃 身体部位 Body part','鼻子/nose#👃 身体部位 Body part','耳朵/ear|ears#👃 身体部位 Body part',
+  // 🚗 交通工具 Transport
+  '汽车/car#🚗 交通工具 Transport','飞机/airplane|plane|aeroplane#🚗 交通工具 Transport','火车/train#🚗 交通工具 Transport','船/boat|ship#🚗 交通工具 Transport','自行车/bicycle|bike#🚗 交通工具 Transport','火箭/rocket#🚗 交通工具 Transport','直升机/helicopter#🚗 交通工具 Transport','巴士/bus#🚗 交通工具 Transport','摩托车/motorcycle|motorbike#🚗 交通工具 Transport','潜水艇/submarine#🚗 交通工具 Transport',
+  // 🌈 大自然 Nature & weather
+  '太阳/sun#🌈 大自然 Nature & weather','月亮/moon#🌈 大自然 Nature & weather','星星/star#🌈 大自然 Nature & weather','彩虹/rainbow#🌈 大自然 Nature & weather','云/cloud#🌈 大自然 Nature & weather','火山/volcano#🌈 大自然 Nature & weather','山/mountain#🌈 大自然 Nature & weather','树/tree#🌈 大自然 Nature & weather','花/flower#🌈 大自然 Nature & weather','闪电/lightning#🌈 大自然 Nature & weather','龙卷风/tornado#🌈 大自然 Nature & weather',
+  // 🏰 地方建筑 Place & building
+  '房子/house#🏰 地方建筑 Place & building','城堡/castle#🏰 地方建筑 Place & building','桥/bridge#🏰 地方建筑 Place & building','金字塔/pyramid#🏰 地方建筑 Place & building','灯塔/lighthouse#🏰 地方建筑 Place & building','帐篷/tent#🏰 地方建筑 Place & building','沙滩/beach#🏰 地方建筑 Place & building','岛/island#🏰 地方建筑 Place & building',
+  // ⚽ 运动动作 Sport & action
+  '足球/soccer|football#⚽ 运动动作 Sport & action','篮球/basketball#⚽ 运动动作 Sport & action','游泳/swimming|swim#⚽ 运动动作 Sport & action','跑步/running|run#⚽ 运动动作 Sport & action','睡觉/sleeping|sleep#⚽ 运动动作 Sport & action','跳舞/dancing|dance#⚽ 运动动作 Sport & action','唱歌/singing|sing#⚽ 运动动作 Sport & action','钓鱼/fishing#⚽ 运动动作 Sport & action',
+  // 🧑 人物角色 Person & character
+  '雪人/snowman#🧑 人物角色 Person & character','医生/doctor#🧑 人物角色 Person & character','警察/police|policeman#🧑 人物角色 Person & character','厨师/chef|cook#🧑 人物角色 Person & character','老师/teacher#🧑 人物角色 Person & character','宇航员/astronaut#🧑 人物角色 Person & character','海盗/pirate#🧑 人物角色 Person & character','机器人/robot#🧑 人物角色 Person & character','外星人/alien#🧑 人物角色 Person & character','鬼/ghost#🧑 人物角色 Person & character','美人鱼/mermaid#🧑 人物角色 Person & character','超人/superman#🧑 人物角色 Person & character','圣诞老人/santa|santa claus#🧑 人物角色 Person & character','骷髅/skeleton|skull#🧑 人物角色 Person & character','天使/angel#🧑 人物角色 Person & character','巫婆/witch#🧑 人物角色 Person & character','忍者/ninja#🧑 人物角色 Person & character','国王/king#🧑 人物角色 Person & character','公主/princess#🧑 人物角色 Person & character','小丑/clown#🧑 人物角色 Person & character'
 ];
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -294,9 +326,10 @@ $('copyBtn').onclick = () => { const u = joinUrl(); if (navigator.clipboard) nav
 
 // ---------- words ----------
 function parseWord(s) {
-  const [zh, en] = String(s).split('/');
+  const [main, cat] = String(s).split('#');
+  const [zh, en] = main.split('/');
   const alts = (en || '').split('|').map(x => x.trim()).filter(Boolean);
-  return { zh: (zh || '').trim(), en: alts[0] || '', alts };
+  return { zh: (zh || '').trim(), en: alts[0] || '', alts, cat: (cat || '').trim().slice(0, 30) };
 }
 function parseCustom() {
   return ($('customWords').value || '').split(/[\n,，、;；]+/).map(s => s.trim()).filter(Boolean).slice(0, 300).map(parseWord).filter((w, i, a) => w.zh && a.findIndex(x => x.zh === w.zh) === i);
@@ -436,6 +469,7 @@ function onMsg(d) {
     case 'word': myWord = d.w; renderHint(); break;
     case 'chat': addChat(d); break;
     case 'gr': onGuessResult(d); break;
+    case 'rx': onReact(d); break;
     case 'sb': case 'sp': case 'undo': case 'clear': if (role !== 'host') applyDraw(d); break;
   }
 }
@@ -455,6 +489,9 @@ function onState(s) {
   $('gform').classList.toggle('hidden', !canGuess);
   if (canGuess && (!prev || prev.ph !== 'draw' || prev.turn !== s.turn)) { $('guess').value = ''; $('gstat').className = 'gstat hidden'; clearTimeout(gTimer); }
   if (s.ph !== 'draw' && s.turn !== (prev && prev.turn)) { $('gstat').className = 'gstat hidden'; }
+  $('react').classList.toggle('hidden', !(s.dr !== myId && (s.ph === 'draw' || s.ph === 'reveal')));
+  if (!prev || prev.turn !== s.turn) $('fx').textContent = '';
+  renderTally(s.rx);
   renderChips(s); renderHint(); renderOverlay(s);
   $('manageBtn').classList.toggle('hidden', role !== 'host');
   if (prev && prev.ph !== 'draw' && s.ph === 'draw' && s.dr === myId) { try { navigator.vibrate && navigator.vibrate(120); } catch (_) {} }
@@ -476,6 +513,7 @@ function renderHint() {
   if (V.hint) {
     h.append(document.createTextNode(V.hint.zh + '  (' + V.hint.zn + ' 字)'));
     if (V.hint.en) h.append(el('span', 'en', 'EN: ' + V.hint.en));
+    if (V.hint.cat) h.append(el('span', 'cat', '💡 提示: ' + V.hint.cat));
   }
 }
 function renderOverlay(s) {
@@ -497,19 +535,106 @@ function renderOverlay(s) {
     const ids = Object.keys(g).sort((a, b) => g[b] - g[a]);
     if (!ids.length) ul.append(el('li', null, '没人猜中 Nobody got it 😅'));
     ids.forEach(id => { const p = s.list.find(x => x.id === id); if (!p) return; const li = el('li'); li.append(el('span', null, (id === s.dr ? '✏️ ' : '✅ ') + p.name), el('span', 'p', '+' + g[id])); ul.append(li); });
-    o.append(ul); o.classList.remove('hidden');
+    o.append(ul);
+    if (s.rx && (s.rx.f || s.rx.e)) { const di = s.list.find(p => p.id === s.dr); o.append(el('p', null, (di ? di.name : '') + ' 收到 got 🌹 ' + s.rx.f + '  ·  🥚 ' + s.rx.e)); }
+    o.classList.remove('hidden');
   }
 }
 function showOpts(ws) {
   const o = $('overlay'); o.textContent = ''; o.dataset.kind = 'opts'; o.dataset.turn = V ? V.turn : '';
   o.append(el('h2', null, '轮到你画了! Your turn to draw'), el('p', null, '选一个词 Pick a word'));
   ws.forEach((w, i) => {
-    const b = el('button', 'opt primary', w.zh); if (w.en) b.append(el('small', null, w.en));
+    const b = el('button', 'opt primary', w.zh); if (w.en || w.cat) b.append(el('small', null, [w.en, w.cat].filter(Boolean).join(' · ')));
     b.onclick = () => { o.textContent = ''; o.append(el('h2', null, '准备… Get ready…')); if (role === 'host') hostPick('host', i); else hostConn.send({ t: 'pick', i }); };
     o.append(b);
   });
   o.classList.remove('hidden');
   try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (_) {}
+}
+// ---------- flowers & eggs ----------
+let rxCool = 0;
+function sendReact(k) {
+  if (Date.now() < rxCool) return;
+  rxCool = Date.now() + 1000;
+  ['flowerBtn', 'eggBtn'].forEach(b => { $(b).disabled = true; setTimeout(() => { $(b).disabled = false; }, 1000); });
+  if (role === 'host') hostReact('host', k); else if (hostConn && hostConn.open) { try { hostConn.send({ t: 'rx', k }); } catch (_) {} }
+}
+$('flowerBtn').onclick = () => sendReact('f');
+$('eggBtn').onclick = () => sendReact('e');
+function renderTally(rx) {
+  rx = rx || { f: 0, e: 0 };
+  $('tally').textContent = (rx.f || rx.e) ? '🌹' + rx.f + ' 🥚' + rx.e : '';
+}
+// ---------- sound effects (made in the browser, no files) ----------
+let AC = null, noiseBuf = null, muted = false;
+try { muted = localStorage.getItem('dg_mute') === '1'; } catch (_) {}
+function audio() {
+  if (muted) return null;
+  try {
+    if (!AC) {
+      const C = typeof AudioContext !== 'undefined' ? AudioContext : (typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null);
+      if (!C) return null;
+      AC = new C();
+      noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch (_) { return null; }
+}
+// phones only allow sound after the first tap
+if (document.addEventListener) ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => audio(), { passive: true }));
+function renderMute() { $('muteBtn').textContent = muted ? '🔇' : '🔊'; }
+$('muteBtn').onclick = () => { muted = !muted; try { localStorage.setItem('dg_mute', muted ? '1' : '0'); } catch (_) {} renderMute(); if (!muted) sndFlower(); };
+renderMute();
+function tone(ac, type, f0, f1, t, dur, vol) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(ac, t, dur, vol, ftype, f0, f1, q) {
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = noiseBuf; f.type = ftype; f.Q.value = q || 1;
+  f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(f).connect(g).connect(ac.destination); n.start(t); n.stop(t + dur + 0.05);
+}
+function sndFlower() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  noise(ac, t, 0.35, 0.05, 'highpass', 3000, 8000, 0.7);                        // soft whoosh
+  [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {                               // sparkly chime C-E-G-C
+    tone(ac, 'sine', f, 0, t + 0.12 + i * 0.07, 0.6, 0.18);
+    tone(ac, 'triangle', f * 2, 0, t + 0.12 + i * 0.07, 0.25, 0.04);
+  });
+}
+function sndEgg() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  noise(ac, t, 0.42, 0.12, 'bandpass', 500, 2200, 1.5);                          // whoosh as it flies
+  const s = t + 0.46;
+  noise(ac, s, 0.28, 0.6, 'lowpass', 1800, 300, 0.8);                             // splat
+  tone(ac, 'sine', 190, 55, s, 0.22, 0.5);                                        // thump
+  noise(ac, s + 0.05, 0.35, 0.12, 'bandpass', 900, 400, 3);                       // squish
+}
+function playFx(k, name) {
+  if (k === 'f') sndFlower(); else sndEgg();
+  const box = $('fx'); if (box.children.length > 40) return;
+  const x = 12 + Math.random() * 76, y = 15 + Math.random() * 65;
+  const e = el('div', 'fly' + (k === 'f' ? ' f' : ''), k === 'f' ? ['🌹', '💐', '🌸', '🌷'][Math.floor(Math.random() * 4)] : '🥚');
+  e.style.left = x + '%'; e.style.top = y + '%'; box.append(e);
+  const n = el('div', 'fromName', name || ''); n.style.left = x + '%'; n.style.top = y + '%'; box.append(n);
+  setTimeout(() => n.remove(), 2000);
+  if (k === 'f') { setTimeout(() => e.remove(), 2200); return; }
+  setTimeout(() => {
+    e.remove();
+    const sp = el('div', 'splat'); sp.style.left = x + '%'; sp.style.top = y + '%'; box.append(sp);
+    setTimeout(() => sp.remove(), 3300);
+    if (V && V.dr === myId) { try { navigator.vibrate && navigator.vibrate(150); } catch (_) {} }
+  }, 480);
+}
+function onReact(d) {
+  if (V) { V.rx = { f: d.f, e: d.e }; renderTally(V.rx); }
+  playFx(d.k, d.n);
 }
 let gTimer = 0;
 function gStat(cls, msg) { const g = $('gstat'); g.className = 'gstat ' + cls; g.textContent = msg; }
@@ -641,6 +766,7 @@ function onHostData(conn, d) {
   if (!p) return;
   if (d.t === 'guess') hostGuess(id, String(d.m || '').slice(0, 30));
   else if (d.t === 'pick') hostPick(id, d.i | 0);
+  else if (d.t === 'rx') hostReact(id, d.k);
   else if (d.t === 'sb' || d.t === 'sp' || d.t === 'undo' || d.t === 'clear') relayDraw(id, d);
 }
 function relayDraw(from, m) {
@@ -703,32 +829,25 @@ function nextTurn() {
     if (G.rd > G.rds) { endGame(); return; }
     queue = shuffle([...players.keys()]);
   }
-  G.turn++; G.dr = next; G.ph = 'choose'; G.end = Date.now() + CHOOSE_MS; G.word = null; G.gains = {}; G.why = '';
+  G.turn++; G.dr = next; G.ph = 'choose'; G.end = Date.now() + CHOOSE_MS; G.word = null; G.gains = {}; G.why = ''; G.rx = { f: 0, e: 0 };
   G.opts = takeWords(3);
   for (const p of players.values()) p.g = false;
   strokes = []; redraw(); broadcast({ t: 'clear' }, 'host');
   pushState();
-  sendTo(G.dr, { t: 'opts', w: G.opts.map(w => ({ zh: w.zh, en: w.en })) });
+  sendTo(G.dr, { t: 'opts', w: G.opts.map(w => ({ zh: w.zh, en: w.en, cat: w.cat })) });
 }
 function hostPick(from, i) {
   if (G.ph !== 'choose' || from !== G.dr) return;
   G.word = G.opts[clamp(i, 0, G.opts.length - 1)];
   G.ph = 'draw'; G.start = Date.now(); G.end = G.start + G.dur;
-  G.shownZh = new Set(); G.shownEn = new Set(); G.hintStep = 0;
+  G.hintStep = 0;
   sendTo(G.dr, { t: 'word', w: { zh: G.word.zh, en: G.word.en } });
   const dn = players.get(G.dr);
   broadcast({ t: 'chat', k: 'sys', m: '✏️ ' + (dn ? dn.name : '') + ' 开始画了! is drawing now' });
   pushState();
 }
-function maskZh() { return [...G.word.zh].map((ch, i) => G.shownZh.has(i) ? ch : '＿').join(''); }
-function maskEn() { return G.word.en ? [...G.word.en].map((ch, i) => ch === ' ' ? '  ' : G.shownEn.has(i) ? ch : '_').join(' ') : ''; }
-function revealOne() {
-  const zh = [...G.word.zh], zi = zh.map((_, i) => i).filter(i => !G.shownZh.has(i));
-  if (zi.length > 1) G.shownZh.add(zi[Math.floor(Math.random() * zi.length)]);
-  const en = [...G.word.en], ei = en.map((c, i) => i).filter(i => en[i] !== ' ' && !G.shownEn.has(i));
-  const nReveal = Math.max(1, Math.floor(en.length / 4));
-  for (let k = 0; k < nReveal && ei.length > 1; k++) G.shownEn.add(ei.splice(Math.floor(Math.random() * ei.length), 1)[0]);
-}
+function maskZh() { return '＿'.repeat([...G.word.zh].length); }
+function maskEn() { return G.word.en ? [...G.word.en].map(ch => ch === ' ' ? '  ' : '_').join(' ') : ''; }
 function hostGuess(from, m) {
   const p = players.get(from);
   if (G.ph !== 'draw' || from === G.dr || !p || p.g || !m) {
@@ -756,6 +875,17 @@ function hostGuess(from, m) {
     broadcast({ t: 'chat', k: 'g', n: p.name, m }, from);
   }
 }
+function hostReact(from, k) {
+  if ((G.ph !== 'draw' && G.ph !== 'reveal') || from === G.dr || (k !== 'f' && k !== 'e')) return;
+  const p = players.get(from); if (!p) return;
+  const now = Date.now(); if (p.lastRx && now - p.lastRx < 800) return; p.lastRx = now;
+  if (!G.rx) G.rx = { f: 0, e: 0 };
+  G.rx[k]++;
+  const dn = players.get(G.dr);
+  broadcast({ t: 'rx', k, n: p.name, f: G.rx.f, e: G.rx.e });
+  const tot = G.rx.f + G.rx.e;
+  if (tot === 1 || tot % 5 === 0) broadcast({ t: 'chat', k: 'sys', m: (k === 'f' ? '🌹 ' + p.name + ' 送花给 ' : '🥚 ' + p.name + ' 丢鸡蛋给 ') + (dn ? dn.name : '') + '  (🌹' + G.rx.f + ' 🥚' + G.rx.e + ')' });
+}
 function allGuessed() { const gs = [...players.values()].filter(p => p.id !== G.dr); return gs.length > 0 && gs.every(p => p.g); }
 function endTurn(why) {
   if (G.ph !== 'choose' && G.ph !== 'draw') return;
@@ -765,8 +895,8 @@ function endTurn(why) {
 }
 function endGame() { G.ph = 'end'; pushState(); }
 function pushState() {
-  const s = { ph: G.ph, turn: G.turn, rd: G.rd, rds: G.rds, dr: G.dr, ms: Math.max(0, (G.end || 0) - Date.now()), list: pubList() };
-  if (G.ph === 'draw') s.hint = { zh: maskZh(), zn: [...G.word.zh].length, en: maskEn() };
+  const s = { ph: G.ph, turn: G.turn, rd: G.rd, rds: G.rds, dr: G.dr, ms: Math.max(0, (G.end || 0) - Date.now()), list: pubList(), rx: G.rx };
+  if (G.ph === 'draw') s.hint = { zh: maskZh(), zn: [...G.word.zh].length, en: maskEn(), cat: G.hintStep ? (G.word.cat || '') : '' };
   if (G.ph === 'reveal' || G.ph === 'end') { if (G.word) s.word = { zh: G.word.zh, en: G.word.en }; s.gains = G.gains; s.why = G.why; }
   broadcast({ t: 'st', s });
 }
@@ -780,8 +910,10 @@ function hostTick() {
   if (G.ph === 'choose' && now >= G.end) { hostPick(G.dr, Math.floor(Math.random() * 3)); }
   else if (G.ph === 'draw') {
     const f = (now - G.start) / G.dur;
-    const want = f >= 0.75 ? 2 : f >= 0.45 ? 1 : 0;
-    if (want > G.hintStep) { G.hintStep = want; revealOne(); pushState(); broadcast({ t: 'chat', k: 'sys', m: '💡 提示 Hint revealed' }); }
+    if (!G.hintStep && f >= 0.4) {
+      G.hintStep = 1; pushState();
+      if (G.word.cat) broadcast({ t: 'chat', k: 'sys', m: '💡 提示 Hint: 这是 It is ' + G.word.cat }, G.dr);
+    }
     if (now >= G.end) endTurn();
   } else if (G.ph === 'reveal' && now >= G.end) nextTurn();
 }
