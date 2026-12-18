@@ -48,9 +48,9 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 .topbar .info{flex:1;text-align:start;font-size:14px;font-weight:700;color:var(--muted)}
 .timer{font-size:26px;font-weight:900;min-inline-size:62px;padding:2px 10px;border-radius:10px;background:#1b2a50}
 .timer.low{color:#fff;background:var(--danger)}
-.hint{font-size:22px;font-weight:900;letter-spacing:3px;margin:4px 0 8px;min-block-size:30px;word-break:break-word}
-.hint .en{display:block;font-size:15px;letter-spacing:4px;color:var(--muted);font-weight:700}
-.hint .cat{display:inline-block;margin-block-start:4px;font-size:16px;letter-spacing:1px;color:#2a1a00;background:var(--accent);padding:3px 12px;border-radius:14px}
+.hint{font-size:17px;font-weight:900;letter-spacing:2px;margin:2px 0 6px;min-block-size:22px;line-height:1.3;word-break:break-word}
+.hint .en{display:block;font-size:12px;letter-spacing:3px;color:var(--muted);font-weight:700}
+.hint .cat{display:inline-block;margin-block-start:3px;font-size:12px;letter-spacing:0;font-weight:700;color:#2a1a00;background:var(--accent);padding:1px 8px;border-radius:10px}
 .hint.mine{color:var(--ok);letter-spacing:1px}
 .cwrap{position:relative;inline-size:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #cv{position:absolute;inset:0;inline-size:100%;block-size:100%;touch-action:none;display:block}
@@ -75,10 +75,31 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 .gform button{inline-size:auto;margin:0;padding:0 16px}
  .mute{background:#1b2a50;font-size:18px;padding:4px 8px}
 .tally{font-size:14px;font-weight:800;white-space:nowrap}
-.react{display:flex;gap:8px;margin:6px 0}
-.react button{margin:0;padding:10px;font-size:16px}
-.react button.flower{background:#8a1f4a}
-.react button.egg{background:#6b5a1a}
+.react{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.react button{margin:0;padding:8px 4px;font-size:14px;line-height:1.2}
+.react button b{display:block;font-size:22px}
+.react .rf{background:#8a1f4a}.react .re{background:#6b5a1a}.react .rt{background:#1f5f8a}
+.react .rb{background:#5a1d1d}.react .rl{background:#3d2a7a}.react .rh{background:#7a5a00}.react .rc{background:#1f6b45}
+.pop{position:absolute;font-size:56px;line-height:1;margin:-28px 0 0 -28px;animation:popUp 1.6s ease-out forwards}
+@keyframes popUp{0%{transform:scale(.2) rotate(-25deg);opacity:0}15%{transform:scale(1.5) rotate(10deg);opacity:1}30%{transform:scale(1.1) rotate(-5deg)}75%{opacity:1}100%{transform:translateY(-70px) scale(1);opacity:0}}
+.float{position:absolute;font-size:38px;line-height:1;animation:floatUp 2s ease-out forwards}
+@keyframes floatUp{0%{transform:translate(0,30px) scale(.5);opacity:0}15%{opacity:1}50%{transform:translate(-14px,-60px) rotate(-12deg) scale(1)}100%{transform:translate(12px,-150px) rotate(12deg) scale(1.1);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;animation:flash .7s ease-out forwards}
+@keyframes flash{0%{opacity:.95}10%{opacity:.1}18%{opacity:.85}30%{opacity:.25;background:#203}100%{opacity:0;background:#203}}
+.bolt{position:absolute;font-size:110px;line-height:1;margin:-55px 0 0 -55px;filter:drop-shadow(0 0 18px #ffe600);animation:bolt .9s ease-out forwards}
+@keyframes bolt{0%{transform:translateY(-160px) scaleY(1.6);opacity:0}12%{transform:translateY(0) scaleY(1.1);opacity:1}25%{opacity:.4}35%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+.cloud{position:absolute;inset-block-start:2%;font-size:60px;margin-inline-start:-30px;animation:fadeOut 1.4s forwards}
+.bomb{position:absolute;font-size:54px;line-height:1;margin:-27px 0 0 -27px;animation:bombIn .5s ease-out forwards,tick .15s .5s 6 alternate}
+@keyframes bombIn{from{transform:translateY(320px) rotate(-360deg) scale(.4)}to{transform:translateY(0) rotate(0) scale(1)}}
+@keyframes tick{from{transform:scale(1)}to{transform:scale(1.25);filter:drop-shadow(0 0 10px #ff3b00)}}
+.boom{position:absolute;font-size:120px;line-height:1;margin:-60px 0 0 -60px;animation:boom .9s ease-out forwards}
+@keyframes boom{0%{transform:scale(.2);opacity:1}25%{transform:scale(1.4)}100%{transform:scale(1.8);opacity:0}}
+.ring{position:absolute;inline-size:40px;block-size:40px;margin:-20px 0 0 -20px;border-radius:50%;border:8px solid #ff8a00;animation:ring .7s ease-out forwards}
+@keyframes ring{to{transform:scale(9);opacity:0;border-width:1px}}
+.smoke{position:absolute;inline-size:150px;block-size:120px;margin:-60px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(40,40,40,.75),rgba(40,40,40,.35) 55%,transparent 70%);animation:smoke 2.6s ease-out forwards}
+@keyframes smoke{0%{transform:scale(.4);opacity:0}15%{opacity:1}100%{transform:scale(1.6) translateY(-40px);opacity:0}}
+.cwrap.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}}
 .react button:disabled{opacity:.4}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .fly{position:absolute;font-size:48px;line-height:1;margin:-24px 0 0 -24px;animation:flyIn .5s ease-out forwards}
@@ -91,7 +112,7 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 @keyframes pop{to{opacity:0;transform:scale(1.8)}}
 .fromName{position:absolute;font-size:12px;font-weight:800;color:#222;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:8px;transform:translate(-50%,30px);white-space:nowrap;animation:fadeOut 2s forwards}
 @keyframes fadeOut{70%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.fly,.fly.f,.splat{animation-duration:.01s,1.5s}}
+@media (prefers-reduced-motion: reduce){.fly,.fly.f,.splat{animation-duration:.01s,1.5s}.cwrap.shake{animation:none}}
 .gstat{font-size:16px;font-weight:800;padding:8px;border-radius:10px;margin:4px 0;background:#1b2a50}
 .gstat.no{background:#5a1d33}.gstat.close{background:#7a4b00}.gstat.ok{background:#1f6b45}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
@@ -143,6 +164,14 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
       <option value="100">100 秒 seconds</option>
       <option value="120">120 秒 seconds</option>
     </select>
+    <label>难度 Difficulty</label>
+    <select id="level">
+      <option value="1">⭐ 简单 Easy — simple things to draw</option>
+      <option value="2">⭐⭐ 中等 Medium — harder things, actions, places</option>
+      <option value="3">⭐⭐⭐ 困难 Hard — 成语 idioms &amp; life situations</option>
+      <option value="12" selected>⭐+⭐⭐ 简单+中等 Easy + Medium</option>
+      <option value="123">🎲 全部混合 Mix all levels</option>
+    </select>
     <label>词库 Words</label>
     <select id="wordMode">
       <option value="random">内置词库 Built-in words (中文 + English)</option>
@@ -191,8 +220,7 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
         <button id="guessBtn" class="primary" type="button">猜 Guess</button>
       </div>
       <div id="react" class="react hidden">
-        <button id="flowerBtn" type="button" class="flower">🌹 送花 Flower</button>
-        <button id="eggBtn" type="button" class="egg">🥚 丢鸡蛋 Egg</button>
+
       </div>
       <div id="gstat" class="gstat hidden"></div>
       <ul class="chat" id="chat"></ul>
@@ -238,6 +266,8 @@ ol.plist{list-style:none;padding:0;margin:10px 0;text-align:start}
 'use strict';
 const MINP = 2, MAXP = 12, PREFIX = 'drawguess-tgt-v1-';
 const CHOOSE_MS = 15000, REVEAL_MS = 6000;
+const HINT_MS = 5000;   // category hint appears 5 s after drawing starts
+const LVX = { 1: 1, 2: 1.25, 3: 1.5 };   // harder words give more points
 const COLORS = ['#111111', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#8d6e63', '#ec407a', '#ffffff'];
 const SIZES = [4, 10, 22];
 const WORDS = [
@@ -266,6 +296,26 @@ const WORDS = [
   // 🧑 人物角色 Person & character
   '雪人/snowman#🧑 人物角色 Person & character','医生/doctor#🧑 人物角色 Person & character','警察/police|policeman#🧑 人物角色 Person & character','厨师/chef|cook#🧑 人物角色 Person & character','老师/teacher#🧑 人物角色 Person & character','宇航员/astronaut#🧑 人物角色 Person & character','海盗/pirate#🧑 人物角色 Person & character','机器人/robot#🧑 人物角色 Person & character','外星人/alien#🧑 人物角色 Person & character','鬼/ghost#🧑 人物角色 Person & character','美人鱼/mermaid#🧑 人物角色 Person & character','超人/superman#🧑 人物角色 Person & character','圣诞老人/santa|santa claus#🧑 人物角色 Person & character','骷髅/skeleton|skull#🧑 人物角色 Person & character','天使/angel#🧑 人物角色 Person & character','巫婆/witch#🧑 人物角色 Person & character','忍者/ninja#🧑 人物角色 Person & character','国王/king#🧑 人物角色 Person & character','公主/princess#🧑 人物角色 Person & character','小丑/clown#🧑 人物角色 Person & character'
 ];
+const WORDS2 = {
+'🏠 日常用品 Everyday object': '吹风机/hair dryer, 洗衣机/washing machine, 冰箱/fridge|refrigerator, 微波炉/microwave, 电风扇/fan, 遥控器/remote|remote control, 插头/plug, 充电器/charger, 指甲刀/nail clipper|nail cutter, 衣架/hanger, 拖把/mop, 扫把/broom, 垃圾桶/trash can|dustbin|bin, 筷子/chopsticks, 叉子/fork, 平底锅/frying pan|pan, 电饭锅/rice cooker, 闹钟/alarm clock, 沙发/sofa|couch, 吸尘器/vacuum cleaner|vacuum, 订书机/stapler, 计算器/calculator, 口罩/mask|face mask, 梳子/comb, 水龙头/tap|faucet, 衣柜/wardrobe|closet, 熨斗/iron, 蚊香/mosquito coil, 打火机/lighter, 放大镜/magnifying glass',
+'🍔 食物 Food & drink': '粽子/rice dumpling|zongzi, 月饼/mooncake, 汤圆/tangyuan, 火锅/hotpot|hot pot, 烤鸭/roast duck, 炒饭/fried rice, 臭豆腐/stinky tofu, 糖葫芦/tanghulu, 椰浆饭/nasi lemak, 肉骨茶/bak kut teh, 叻沙/laksa, 沙爹/satay, 包子/bun|baozi, 巧克力/chocolate, 三明治/sandwich, 牛排/steak, 荷包蛋/fried egg, 意大利面/spaghetti|pasta, 烤鸡翅/chicken wing|chicken wings, 椰子水/coconut water',
+'🐾 动物 Animal': '刺猬/hedgehog, 啄木鸟/woodpecker, 孔雀/peacock, 变色龙/chameleon, 海马/seahorse, 水母/jellyfish, 蝙蝠/bat, 松鼠/squirrel, 骆驼/camel, 火烈鸟/flamingo, 树懒/sloth, 河马/hippo|hippopotamus, 犀牛/rhino|rhinoceros, 海豚/dolphin, 蚂蚁/ant, 蜻蜓/dragonfly, 萤火虫/firefly, 鹦鹉/parrot, 浣熊/raccoon, 独角兽/unicorn, 龙/dragon, 凤凰/phoenix',
+'🧑 人物角色 Person & character': '消防员/firefighter|fireman, 魔术师/magician, 理发师/barber|hairdresser, 快递员/courier|delivery man, 新娘/bride, 保安/security guard|guard, 画家/painter|artist, 牛仔/cowboy, 吸血鬼/vampire, 木乃伊/mummy, 僵尸/zombie, 婴儿/baby, 双胞胎/twins, 稻草人/scarecrow, 孙悟空/monkey king|sun wukong',
+'⚽ 运动动作 Sport & action': '打哈欠/yawn|yawning, 打喷嚏/sneeze|sneezing, 自拍/selfie, 刷牙/brushing teeth|brush teeth, 洗澡/shower|bath, 跳绳/jump rope|skipping, 滑雪/skiing|ski, 冲浪/surfing|surf, 拔河/tug of war, 捉迷藏/hide and seek, 打太极/tai chi, 骑马/horse riding, 举重/weightlifting, 下棋/chess, 做饭/cooking|cook, 遛狗/walking the dog|walk dog, 排队/queue|queuing, 打呼噜/snoring|snore, 化妆/makeup, 放屁/fart, 拥抱/hug, 鼓掌/clap|clapping',
+'🏰 地方建筑 Place & building': '医院/hospital, 机场/airport, 动物园/zoo, 游乐园/amusement park|theme park, 电影院/cinema|movie theater, 图书馆/library, 监狱/prison|jail, 加油站/gas station|petrol station, 夜市/night market, 摩天轮/ferris wheel, 过山车/roller coaster, 红绿灯/traffic light, 斑马线/zebra crossing|crosswalk, 电梯/elevator|lift, 滑梯/slide, 游泳池/swimming pool|pool, 风车/windmill, 埃菲尔铁塔/eiffel tower, 长城/great wall, 鱼尾狮/merlion',
+'🚗 交通工具 Transport': '救护车/ambulance, 消防车/fire truck|fire engine, 热气球/hot air balloon, 坦克/tank, 滑板/skateboard, 降落伞/parachute, 地铁/subway|mrt|metro, 出租车/taxi|cab, 拖拉机/tractor, 轮椅/wheelchair, 雪橇/sleigh|sled, 购物车/shopping cart|trolley, 缆车/cable car, 独木舟/canoe|kayak',
+'🌈 大自然 Nature & weather': '瀑布/waterfall, 沙漠/desert, 仙人掌/cactus, 蘑菇/mushroom, 椰子树/coconut tree|palm tree, 地震/earthquake, 日落/sunset, 流星/shooting star|meteor, 冰山/iceberg, 洞穴/cave, 雪花/snowflake, 海浪/wave|waves',
+'🎉 节日玩具乐器 Party, toy & music': '烟花/fireworks, 红包/red packet|angpao|ang pao, 灯笼/lantern, 鞭炮/firecracker|firecrackers, 生日蛋糕/birthday cake, 麦克风/microphone|mic, 魔方/rubiks cube|rubik cube, 溜溜球/yoyo|yo yo, 骰子/dice, 扑克牌/playing cards|cards, 鼓/drum, 小提琴/violin, 喇叭/trumpet, 不倒翁/roly poly, 积木/building blocks|lego'
+};
+const WORDS3 = {
+'💼 生活百态 Life situation': '加班/overtime|ot, 堵车/traffic jam, 失眠/insomnia, 减肥/diet|losing weight, 迟到/late|being late, 网购/online shopping, 求婚/proposal|propose, 吵架/argue|quarrel, 发烧/fever, 停电/blackout|power outage, 晕车/carsick|car sick, 做梦/dream|dreaming, 失恋/heartbreak|broken heart, 中彩票/win lottery|lottery, 地心引力/gravity, 时差/jet lag, 退休/retire|retirement, 打针/injection, 开会/meeting, 发工资/payday|salary, 搬家/moving house|move house, 偷吃/sneak eating, 剪头发/haircut',
+'📜 动物成语 Idiom with animals': '画蛇添足, 对牛弹琴, 守株待兔, 井底之蛙, 亡羊补牢, 狐假虎威, 一石二鸟, 鸡飞狗跳, 骑虎难下, 如鱼得水, 鹤立鸡群, 叶公好龙, 杯弓蛇影, 画龙点睛, 盲人摸象, 指鹿为马, 虎头蛇尾, 九牛一毛, 鸡同鸭讲, 狗急跳墙, 龙飞凤舞, 马到成功, 狼吞虎咽, 鼠目寸光, 天马行空, 车水马龙, 闻鸡起舞, 金鸡独立, 爱屋及乌, 呆若木鸡, 打草惊蛇, 引狼入室, 抱头鼠窜, 如虎添翼, 龙争虎斗, 鱼目混珠, 沉鱼落雁, 金蝉脱壳, 螳臂当车, 螳螂捕蝉, 鹬蚌相争, 一箭双雕, 走马观花, 鸟语花香',
+'📜 数字成语 Idiom with numbers': '七上八下, 三心二意, 一心一意, 十全十美, 五颜六色, 千军万马, 一举两得, 百发百中, 千钧一发, 一落千丈, 十万火急, 五体投地, 四面楚歌, 三头六臂, 七手八脚, 一刀两断, 一毛不拔, 一步登天, 一手遮天, 一针见血, 一叶障目, 三顾茅庐',
+'📜 故事成语 Idiom from a story': '掩耳盗铃, 拔苗助长, 望梅止渴, 胸有成竹, 刻舟求剑, 对症下药, 大海捞针, 海底捞月, 坐井观天, 釜底抽薪, 破釜沉舟, 卧薪尝胆, 草船借箭, 悬梁刺股, 凿壁偷光, 愚公移山, 精卫填海, 夸父逐日, 嫦娥奔月, 女娲补天, 纸上谈兵, 背水一战, 南辕北辙, 声东击西, 笑里藏刀, 半途而废',
+'📜 动作表情成语 Idiom with body & feelings': '手忙脚乱, 眉开眼笑, 目瞪口呆, 张牙舞爪, 心花怒放, 怒发冲冠, 口若悬河, 头重脚轻, 顶天立地, 东张西望, 左右为难, 披星戴月, 废寝忘食, 对酒当歌, 口蜜腹剑, 捧腹大笑, 垂头丧气, 摩拳擦掌, 交头接耳, 手舞足蹈',
+'📜 自然成语 Idiom with nature': '火上浇油, 雪中送炭, 雪上加霜, 水落石出, 人山人海, 风和日丽, 山清水秀, 春暖花开, 冰天雪地, 落花流水, 天花乱坠, 喜从天降, 晴天霹雳, 水中捞月, 风雨同舟, 翻山越岭, 石沉大海, 呼风唤雨'
+};
+
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -305,7 +355,7 @@ try { $('name').value = localStorage.getItem('dg_name') || ''; } catch (_) {}
 function renderRounds() { $('rVal').textContent = rounds; }
 $('rMinus').onclick = () => { rounds = clamp(rounds - 1, 1, 5); renderRounds(); };
 $('rPlus').onclick = () => { rounds = clamp(rounds + 1, 1, 5); renderRounds(); };
-$('wordMode').onchange = () => $('customBox').classList.toggle('hidden', $('wordMode').value === 'random');
+$('wordMode').onchange = () => { $('customBox').classList.toggle('hidden', $('wordMode').value === 'random'); $('level').disabled = $('wordMode').value === 'custom'; };
 renderRounds();
 if (roomParam) {
   $('code').value = roomParam;
@@ -330,6 +380,38 @@ function parseWord(s) {
   const [zh, en] = main.split('/');
   const alts = (en || '').split('|').map(x => x.trim()).filter(Boolean);
   return { zh: (zh || '').trim(), en: alts[0] || '', alts, cat: (cat || '').trim().slice(0, 30) };
+}
+function groupWords(obj, lv) {
+  const out = [];
+  for (const cat in obj) obj[cat].split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const w = parseWord(x + '#' + cat); w.lv = lv; out.push(w); });
+  return out;
+}
+const CAT_FIX = {"🍉 水果 Fruit": "苹果 香蕉 西瓜 葡萄 草莓 菠萝 榴莲 椰子", "🥕 蔬菜菇类 Vegetable & mushroom": "辣椒 蘑菇", "🍔 食物 Food": "汉堡 披萨 寿司 面条 饺子 鸡蛋 薯条 热狗 粽子 汤圆 火锅 烤鸭 炒饭 臭豆腐 椰浆饭 肉骨茶 叻沙 沙爹 包子 三明治 牛排 荷包蛋 意大利面 烤鸡翅", "🍭 零食甜点 Snack & dessert": "冰淇淋 蛋糕 爆米花 甜甜圈 棒棒糖 巧克力 糖葫芦 月饼", "🥤 饮料 Drink": "珍珠奶茶 咖啡 椰子水", "🐾 哺乳动物 Mammal": "猫 狗 兔子 大象 长颈鹿 熊猫 狮子 老虎 猴子 猪 牛 马 袋鼠 斑马 刺猬 蝙蝠 松鼠 骆驼 树懒 河马 犀牛 浣熊", "🐦 鸟类 Bird": "企鹅 鸡 猫头鹰 啄木鸟 孔雀 火烈鸟 鹦鹉", "🐟 海洋动物 Sea creature": "鱼 鲨鱼 章鱼 螃蟹 鲸鱼 海马 水母 海豚", "🐞 昆虫小虫 Insect & bug": "蝴蝶 蜘蛛 蜜蜂 蜗牛 蚂蚁 蜻蜓 萤火虫", "🦎 爬行两栖动物 Reptile & amphibian": "蛇 乌龟 青蛙 变色龙 恐龙", "🦄 神话动物 Mythical creature": "独角兽 龙 凤凰", "🔌 电器电子 Electronics & appliance": "手机 电脑 电视 相机 耳机 灯泡 时钟 闹钟 吹风机 洗衣机 冰箱 微波炉 电风扇 遥控器 插头 充电器 电饭锅 吸尘器 计算器 熨斗 麦克风", "🛋️ 家具 Furniture": "椅子 床 沙发 衣柜 镜子 马桶", "🚪 建筑部分 Part of a building": "门 窗户 电梯", "🍴 厨房用品 Kitchenware": "筷子 叉子 平底锅", "✏️ 文具 Stationery": "书 铅笔 订书机 剪刀 放大镜", "🔧 工具 Tool": "锤子 钥匙 打火机", "🧴 日常用品 Everyday item": "雨伞 眼镜 牙刷 背包 指甲刀 衣架 拖把 扫把 垃圾桶 口罩 梳子 水龙头 蚊香 购物车", "👕 穿戴配饰 Clothing & accessory": "帽子 鞋子 袜子 领带 戒指 皇冠", "👃 身体部位 Body part": "牙齿 眼睛 鼻子 耳朵", "🚗 交通工具 Vehicle": "汽车 飞机 火车 船 自行车 火箭 直升机 巴士 摩托车 潜水艇 救护车 消防车 热气球 坦克 地铁 出租车 拖拉机 轮椅 雪橇 缆车 独木舟", "🛹 运动用品 Sports gear": "滑板 降落伞", "🌌 天空宇宙 Sky & space": "太阳 月亮 星星 流星 日落", "🌪️ 天气灾害 Weather & disaster": "彩虹 云 闪电 龙卷风 雪花 地震", "⛰️ 地形景观 Landscape": "火山 山 瀑布 沙漠 冰山 洞穴 海浪 沙滩 岛", "🌳 植物 Plant": "树 花 仙人掌 椰子树", "🏠 建筑物 Building": "房子 城堡 桥 灯塔 帐篷 医院 机场 图书馆 监狱 加油站 风车", "🗺️ 地点场所 Place": "动物园 游乐园 电影院 夜市 游泳池", "🗼 著名地标 Famous landmark": "金字塔 埃菲尔铁塔 长城 鱼尾狮", "🎡 游乐设施 Playground & ride": "摩天轮 过山车 滑梯", "🚦 街道设施 Street thing": "红绿灯 斑马线", "⚽ 运动 Sport": "足球 篮球 游泳 跑步 滑雪 冲浪 拔河 举重 骑马 跳绳", "🙋 动作 Action": "睡觉 跳舞 唱歌 打哈欠 打喷嚏 自拍 刷牙 洗澡 做饭 遛狗 排队 打呼噜 化妆 放屁 拥抱 鼓掌", "🎣 休闲游戏 Hobby & game": "钓鱼 捉迷藏 下棋 打太极", "🎸 乐器 Musical instrument": "吉他 钢琴 鼓 小提琴 喇叭", "🧸 玩具 Toy": "气球 风筝 溜溜球 魔方 骰子 扑克牌 不倒翁 积木", "🎉 节日用品 Festive item": "礼物 蜡烛 圣诞树 烟花 红包 灯笼 鞭炮 生日蛋糕", "👩‍⚕️ 职业 Job": "医生 警察 厨师 老师 宇航员 消防员 魔术师 理发师 快递员 保安 画家 牛仔 小丑", "🧙 虚构角色 Fictional character": "海盗 机器人 外星人 鬼 美人鱼 超人 圣诞老人 骷髅 天使 巫婆 忍者 国王 公主 吸血鬼 木乃伊 僵尸 孙悟空 稻草人 雪人", "👶 人物 People": "新娘 婴儿 双胞胎", "🔬 科学 Science": "地心引力"};
+const CAT_OF = {}; for (const c in CAT_FIX) CAT_FIX[c].split(' ').forEach(z => { CAT_OF[z] = c; });
+let BANK = null;
+function bank() {
+  if (!BANK) {
+    BANK = { 1: WORDS.map(parseWord).map(w => (w.lv = 1, w)), 2: groupWords(WORDS2, 2), 3: groupWords(WORDS3, 3) };
+    for (const k in BANK) BANK[k].forEach(w => { if (CAT_OF[w.zh]) w.cat = CAT_OF[w.zh]; });
+  }
+  return BANK;
+}
+function builtIn() { const lv = $('level').value || '12'; return [...lv].flatMap(k => bank()[k] || []); }
+// remember recently used words on this device so new games don't repeat them
+function usedGet() { try { return JSON.parse(localStorage.getItem('dg_used') || '[]'); } catch (_) { return []; } }
+function usedAdd(ws) { try { const u = usedGet().concat(ws.map(w => w.zh)); localStorage.setItem('dg_used', JSON.stringify(u.slice(-1500))); } catch (_) {} }
+function freshPool() {
+  const mode = $('wordMode').value, custom = parseCustom().map(w => (w.lv = w.lv || 1, w));
+  let all = mode === 'custom' ? custom : mode === 'mix' ? builtIn().concat(custom) : builtIn();
+  if (!all.length) all = bank()[1];
+  const used = new Set(usedGet());
+  let fresh = all.filter(w => !used.has(w.zh));
+  if (fresh.length < 9) {            // almost everything used: forget these words and start over
+    const names = new Set(all.map(w => w.zh));
+    try { localStorage.setItem('dg_used', JSON.stringify(usedGet().filter(z => !names.has(z)))); } catch (_) {}
+    fresh = all.slice();
+  }
+  return shuffle(fresh.slice());
 }
 function parseCustom() {
   return ($('customWords').value || '').split(/[\n,，、;；]+/).map(s => s.trim()).filter(Boolean).slice(0, 300).map(parseWord).filter((w, i, a) => w.zh && a.findIndex(x => x.zh === w.zh) === i);
@@ -511,7 +593,7 @@ function renderHint() {
   if (V.ph === 'reveal') { h.textContent = V.word ? V.word.zh + (V.word.en ? ' · ' + V.word.en : '') : ''; h.classList.add('mine'); return; }
   if (myWord) { h.classList.add('mine'); h.textContent = (V.dr === myId ? '请画 Draw: ' : '✅ ') + myWord.zh + (myWord.en ? ' · ' + myWord.en : ''); return; }
   if (V.hint) {
-    h.append(document.createTextNode(V.hint.zh + '  (' + V.hint.zn + ' 字)'));
+    h.append(document.createTextNode(V.hint.zh + '  (' + V.hint.zn + ' 字) ' + '⭐'.repeat(V.hint.lv || 1)));
     if (V.hint.en) h.append(el('span', 'en', 'EN: ' + V.hint.en));
     if (V.hint.cat) h.append(el('span', 'cat', '💡 提示: ' + V.hint.cat));
   }
@@ -536,7 +618,7 @@ function renderOverlay(s) {
     if (!ids.length) ul.append(el('li', null, '没人猜中 Nobody got it 😅'));
     ids.forEach(id => { const p = s.list.find(x => x.id === id); if (!p) return; const li = el('li'); li.append(el('span', null, (id === s.dr ? '✏️ ' : '✅ ') + p.name), el('span', 'p', '+' + g[id])); ul.append(li); });
     o.append(ul);
-    if (s.rx && (s.rx.f || s.rx.e)) { const di = s.list.find(p => p.id === s.dr); o.append(el('p', null, (di ? di.name : '') + ' 收到 got 🌹 ' + s.rx.f + '  ·  🥚 ' + s.rx.e)); }
+    if (rxLine(s.rx)) { const di = s.list.find(p => p.id === s.dr); o.append(el('p', null, (di ? di.name : '') + ' 收到 got  ' + rxLine(s.rx))); }
     o.classList.remove('hidden');
   }
 }
@@ -544,27 +626,41 @@ function showOpts(ws) {
   const o = $('overlay'); o.textContent = ''; o.dataset.kind = 'opts'; o.dataset.turn = V ? V.turn : '';
   o.append(el('h2', null, '轮到你画了! Your turn to draw'), el('p', null, '选一个词 Pick a word'));
   ws.forEach((w, i) => {
-    const b = el('button', 'opt primary', w.zh); if (w.en || w.cat) b.append(el('small', null, [w.en, w.cat].filter(Boolean).join(' · ')));
+    const b = el('button', 'opt primary', w.zh); const st = '⭐'.repeat(w.lv || 1) + (w.lv > 1 ? ' ×' + LVX[w.lv] : '');
+    b.append(el('small', null, [st, w.en, w.cat].filter(Boolean).join(' · ')));
     b.onclick = () => { o.textContent = ''; o.append(el('h2', null, '准备… Get ready…')); if (role === 'host') hostPick('host', i); else hostConn.send({ t: 'pick', i }); };
     o.append(b);
   });
   o.classList.remove('hidden');
   try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (_) {}
 }
-// ---------- flowers & eggs ----------
+// ---------- reactions: flowers, eggs, likes, thunder, laughs, claps ----------
+const RX = {
+  f: { i: '🌹', zh: '送花', en: 'Flower', act: ' 送花给 ' },
+  t: { i: '👍', zh: '点赞', en: 'Like', act: ' 点赞给 ' },
+  h: { i: '😂', zh: '笑死', en: 'LOL', act: ' 笑死, 看着 ' },
+  e: { i: '🥚', zh: '丢鸡蛋', en: 'Egg', act: ' 丢鸡蛋给 ' },
+  l: { i: '⚡', zh: '打雷', en: 'Thunder', act: ' 打雷劈 ' },
+  b: { i: '💣', zh: '炸弹', en: 'Bomb', act: ' 丢炸弹给 ' }
+};
+const RXK = Object.keys(RX);
+function rxLine(rx) { rx = rx || {}; return RXK.filter(k => rx[k]).map(k => RX[k].i + rx[k]).join(' '); }
+(function buildReact() {
+  const box = $('react');
+  RXK.forEach(k => {
+    const b = el('button', 'r' + k); b.type = 'button'; b.id = 'rx_' + k;
+    b.append(el('b', null, RX[k].i), document.createTextNode(RX[k].zh + ' ' + RX[k].en));
+    b.onclick = () => sendReact(k); box.append(b);
+  });
+})();
 let rxCool = 0;
 function sendReact(k) {
   if (Date.now() < rxCool) return;
   rxCool = Date.now() + 1000;
-  ['flowerBtn', 'eggBtn'].forEach(b => { $(b).disabled = true; setTimeout(() => { $(b).disabled = false; }, 1000); });
+  RXK.forEach(k => { const b = $('rx_' + k); b.disabled = true; setTimeout(() => { b.disabled = false; }, 1000); });
   if (role === 'host') hostReact('host', k); else if (hostConn && hostConn.open) { try { hostConn.send({ t: 'rx', k }); } catch (_) {} }
 }
-$('flowerBtn').onclick = () => sendReact('f');
-$('eggBtn').onclick = () => sendReact('e');
-function renderTally(rx) {
-  rx = rx || { f: 0, e: 0 };
-  $('tally').textContent = (rx.f || rx.e) ? '🌹' + rx.f + ' 🥚' + rx.e : '';
-}
+function renderTally(rx) { $('tally').textContent = rxLine(rx); }
 // ---------- sound effects (made in the browser, no files) ----------
 let AC = null, noiseBuf = null, muted = false;
 try { muted = localStorage.getItem('dg_mute') === '1'; } catch (_) {}
@@ -616,10 +712,42 @@ function sndEgg() {
   tone(ac, 'sine', 190, 55, s, 0.22, 0.5);                                        // thump
   noise(ac, s + 0.05, 0.35, 0.12, 'bandpass', 900, 400, 3);                       // squish
 }
+function sndLike() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  tone(ac, 'square', 880, 0, t, 0.12, 0.08); tone(ac, 'square', 1320, 0, t + 0.1, 0.3, 0.08);   // "ding-ding!"
+  tone(ac, 'sine', 1760, 0, t + 0.1, 0.35, 0.1);
+}
+function sndThunder() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  noise(ac, t, 0.18, 0.7, 'highpass', 1500, 600, 0.6);         // crack
+  noise(ac, t + 0.08, 0.12, 0.5, 'bandpass', 2500, 800, 1);    // second crack
+  noise(ac, t + 0.1, 2.2, 0.9, 'lowpass', 400, 60, 0.7);       // long rumble
+  tone(ac, 'sine', 70, 35, t + 0.1, 1.4, 0.4);                 // deep boom
+}
+function sndLaugh() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  [0, 0.16, 0.32, 0.48].forEach((d, i) => { const f = 620 - i * 50; tone(ac, 'triangle', f, f * 0.8, t + d, 0.12, 0.16); tone(ac, 'sawtooth', f / 2, f * 0.4, t + d, 0.1, 0.03); });   // "ha-ha-ha-ha"
+}
+function sndClap() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  for (let i = 0; i < 9; i++) noise(ac, t + i * 0.085 + Math.random() * 0.03, 0.06, 0.35 + Math.random() * 0.2, 'bandpass', 1100 + Math.random() * 600, 0, 1.2);
+}
+function sndBomb() {
+  const ac = audio(); if (!ac) return; const t = ac.currentTime + 0.02;
+  noise(ac, t + 0.3, 0.9, 0.12, 'highpass', 4000, 6000, 0.5);   // fuse hiss
+  for (let i = 0; i < 6; i++) tone(ac, 'square', 1500, 0, t + 0.5 + i * 0.15, 0.03, 0.05);   // tick-tick
+  const s = t + 1.4;
+  noise(ac, s, 1.6, 1.0, 'lowpass', 2500, 80, 0.7);              // BOOM
+  tone(ac, 'sine', 110, 30, s, 1.0, 0.7);                        // deep thump
+  noise(ac, s + 0.02, 0.25, 0.5, 'highpass', 2000, 500, 0.6);    // crack
+}
+const SND = { b: sndBomb, f: sndFlower, e: sndEgg, t: sndLike, l: sndThunder, h: sndLaugh, c: sndClap };
 function playFx(k, name) {
-  if (k === 'f') sndFlower(); else sndEgg();
+  if (!RX[k]) return;
+  SND[k]();
   const box = $('fx'); if (box.children.length > 40) return;
   const x = 12 + Math.random() * 76, y = 15 + Math.random() * 65;
+  if (k !== 'f' && k !== 'e') { otherFx(k, name, x, y); return; }
   const e = el('div', 'fly' + (k === 'f' ? ' f' : ''), k === 'f' ? ['🌹', '💐', '🌸', '🌷'][Math.floor(Math.random() * 4)] : '🥚');
   e.style.left = x + '%'; e.style.top = y + '%'; box.append(e);
   const n = el('div', 'fromName', name || ''); n.style.left = x + '%'; n.style.top = y + '%'; box.append(n);
@@ -632,8 +760,42 @@ function playFx(k, name) {
     if (V && V.dr === myId) { try { navigator.vibrate && navigator.vibrate(150); } catch (_) {} }
   }, 480);
 }
+function tag(name, x, y) { const n = el('div', 'fromName', name || ''); n.style.left = x + '%'; n.style.top = y + '%'; $('fx').append(n); setTimeout(() => n.remove(), 2000); }
+function otherFx(k, name, x, y) {
+  const box = $('fx'), buzz = ms => { if (V && V.dr === myId) { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
+  if (k === 't') {
+    const e = el('div', 'pop', '👍'); e.style.left = x + '%'; e.style.top = y + '%'; box.append(e); setTimeout(() => e.remove(), 1700);
+    tag(name, x, y);
+  } else if (k === 'b') {
+    const bm = el('div', 'bomb', '💣'); bm.style.left = x + '%'; bm.style.top = y + '%'; box.append(bm);
+    tag(name, x, y);
+    setTimeout(() => {
+      bm.remove();
+      [['ring', 750], ['smoke', 2700], ['boom', 950]].forEach(([c, ms]) => { const e = el('div', c, c === 'boom' ? '💥' : null); e.style.left = x + '%'; e.style.top = y + '%'; box.append(e); setTimeout(() => e.remove(), ms); });
+      const fl = el('div', 'flash'); fl.style.background = '#ffb347'; box.append(fl); setTimeout(() => fl.remove(), 750);
+      const w = document.querySelector ? document.querySelector('.cwrap') : null;
+      if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); setTimeout(() => w.classList.remove('shake'), 500); }
+      buzz([300]);
+    }, 1400);
+  } else if (k === 'l') {
+    const fl = el('div', 'flash'); box.append(fl); setTimeout(() => fl.remove(), 750);
+    const cl = el('div', 'cloud', '🌩️'); cl.style.left = x + '%'; box.append(cl); setTimeout(() => cl.remove(), 1450);
+    const b = el('div', 'bolt', '⚡'); b.style.left = x + '%'; b.style.top = Math.max(30, y) + '%'; box.append(b); setTimeout(() => b.remove(), 950);
+    const w = document.querySelector ? document.querySelector('.cwrap') : null;
+    if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); setTimeout(() => w.classList.remove('shake'), 500); }
+    tag(name, x, Math.max(30, y)); buzz([60, 40, 200]);
+  } else {
+    const icons = k === 'h' ? ['😂', '🤣', '😆'] : ['👏', '👏', '🙌'];
+    for (let i = 0; i < 5; i++) setTimeout(() => {
+      const e = el('div', 'float', icons[i % icons.length]);
+      e.style.left = clamp(x + (Math.random() * 30 - 15), 3, 92) + '%'; e.style.top = clamp(y + 10, 20, 85) + '%';
+      box.append(e); setTimeout(() => e.remove(), 2100);
+    }, i * 110);
+    tag(name, x, y);
+  }
+}
 function onReact(d) {
-  if (V) { V.rx = { f: d.f, e: d.e }; renderTally(V.rx); }
+  if (V) { V.rx = d.rx || {}; renderTally(V.rx); }
   playFx(d.k, d.n);
 }
 let gTimer = 0;
@@ -802,8 +964,7 @@ $('manageBtn').onclick = () => {
 
 function startGame() {
   if (players.size < MINP) return;
-  const mode = $('wordMode').value, custom = parseCustom();
-  pool = shuffle((mode === 'custom' ? custom : mode === 'mix' ? WORDS.map(parseWord).concat(custom) : WORDS.map(parseWord)).slice());
+  pool = freshPool();
   for (const p of players.values()) { p.sc = 0; p.g = false; }
   for (const k of Object.keys(oldScores)) delete oldScores[k];
   G = { ph: 'choose', turn: 0, rd: 1, rds: rounds, dur: (+$('dur').value || 80) * 1000, dr: null, end: 0 };
@@ -815,8 +976,11 @@ function startGame() {
 function takeWords(n) {
   const out = []; let guard = 0;
   while (out.length < n && guard++ < 50) {
-    if (!pool.length) { const m = $('wordMode').value; pool = shuffle((m === 'custom' ? parseCustom() : WORDS.map(parseWord))); if (!pool.length) pool = shuffle(WORDS.map(parseWord)); }
-    const w = pool.pop(); if (!out.some(x => x.zh === w.zh)) out.push(w);
+    if (!pool.length) pool = freshPool();
+    // avoid three words from the same category when possible
+    let k = pool.length - 1;
+    for (let t = pool.length - 1; t >= Math.max(0, pool.length - 12); t--) if (!out.some(x => x.cat && x.cat === pool[t].cat)) { k = t; break; }
+    const w = pool.splice(k, 1)[0]; if (w && !out.some(x => x.zh === w.zh)) out.push(w);
   }
   return out;
 }
@@ -829,12 +993,12 @@ function nextTurn() {
     if (G.rd > G.rds) { endGame(); return; }
     queue = shuffle([...players.keys()]);
   }
-  G.turn++; G.dr = next; G.ph = 'choose'; G.end = Date.now() + CHOOSE_MS; G.word = null; G.gains = {}; G.why = ''; G.rx = { f: 0, e: 0 };
-  G.opts = takeWords(3);
+  G.turn++; G.dr = next; G.ph = 'choose'; G.end = Date.now() + CHOOSE_MS; G.word = null; G.gains = {}; G.why = ''; G.rx = {};
+  G.opts = takeWords(3); usedAdd(G.opts);
   for (const p of players.values()) p.g = false;
   strokes = []; redraw(); broadcast({ t: 'clear' }, 'host');
   pushState();
-  sendTo(G.dr, { t: 'opts', w: G.opts.map(w => ({ zh: w.zh, en: w.en, cat: w.cat })) });
+  sendTo(G.dr, { t: 'opts', w: G.opts.map(w => ({ zh: w.zh, en: w.en, cat: w.cat, lv: w.lv || 1 })) });
 }
 function hostPick(from, i) {
   if (G.ph !== 'choose' || from !== G.dr) return;
@@ -859,9 +1023,11 @@ function hostGuess(from, m) {
   if (r === 'ok') {
     const left = Math.max(0, G.end - Date.now()) / G.dur;
     const order = [...players.values()].filter(x => x.g).length;
-    const pts = Math.max(20, Math.round((40 + 60 * left - order * 5) / 5) * 5);
+    const mult = LVX[G.word.lv] || 1;
+    const pts = Math.round(Math.max(20, (40 + 60 * left - order * 5)) * mult / 5) * 5;
+    const dpts = Math.round(20 * mult / 5) * 5;
     p.g = true; p.sc += pts; G.gains[from] = (G.gains[from] || 0) + pts;
-    const d = players.get(G.dr); if (d) { d.sc += 20; G.gains[G.dr] = (G.gains[G.dr] || 0) + 20; }
+    const d = players.get(G.dr); if (d) { d.sc += dpts; G.gains[G.dr] = (G.gains[G.dr] || 0) + dpts; }
     sendTo(from, { t: 'gr', r: 'ok', m, pts });
     broadcast({ t: 'chat', k: 'ok', m: '✅ ' + p.name + ' 猜对了! got it! (+' + pts + ')' });
     sendTo(from, { t: 'word', w: { zh: G.word.zh, en: G.word.en } });
@@ -876,15 +1042,15 @@ function hostGuess(from, m) {
   }
 }
 function hostReact(from, k) {
-  if ((G.ph !== 'draw' && G.ph !== 'reveal') || from === G.dr || (k !== 'f' && k !== 'e')) return;
+  if ((G.ph !== 'draw' && G.ph !== 'reveal') || from === G.dr || !RX[k]) return;
   const p = players.get(from); if (!p) return;
   const now = Date.now(); if (p.lastRx && now - p.lastRx < 800) return; p.lastRx = now;
-  if (!G.rx) G.rx = { f: 0, e: 0 };
-  G.rx[k]++;
+  if (!G.rx) G.rx = {};
+  G.rx[k] = (G.rx[k] || 0) + 1;
   const dn = players.get(G.dr);
-  broadcast({ t: 'rx', k, n: p.name, f: G.rx.f, e: G.rx.e });
-  const tot = G.rx.f + G.rx.e;
-  if (tot === 1 || tot % 5 === 0) broadcast({ t: 'chat', k: 'sys', m: (k === 'f' ? '🌹 ' + p.name + ' 送花给 ' : '🥚 ' + p.name + ' 丢鸡蛋给 ') + (dn ? dn.name : '') + '  (🌹' + G.rx.f + ' 🥚' + G.rx.e + ')' });
+  broadcast({ t: 'rx', k, n: p.name, rx: G.rx });
+  const tot = RXK.reduce((a, x) => a + (G.rx[x] || 0), 0);
+  if (tot === 1 || tot % 5 === 0) broadcast({ t: 'chat', k: 'sys', m: RX[k].i + ' ' + p.name + RX[k].act + (dn ? dn.name : '') + '  (' + rxLine(G.rx) + ')' });
 }
 function allGuessed() { const gs = [...players.values()].filter(p => p.id !== G.dr); return gs.length > 0 && gs.every(p => p.g); }
 function endTurn(why) {
@@ -896,7 +1062,7 @@ function endTurn(why) {
 function endGame() { G.ph = 'end'; pushState(); }
 function pushState() {
   const s = { ph: G.ph, turn: G.turn, rd: G.rd, rds: G.rds, dr: G.dr, ms: Math.max(0, (G.end || 0) - Date.now()), list: pubList(), rx: G.rx };
-  if (G.ph === 'draw') s.hint = { zh: maskZh(), zn: [...G.word.zh].length, en: maskEn(), cat: G.hintStep ? (G.word.cat || '') : '' };
+  if (G.ph === 'draw') s.hint = { zh: maskZh(), zn: [...G.word.zh].length, en: maskEn(), lv: G.word.lv || 1, cat: G.hintStep ? (G.word.cat || '') : '' };
   if (G.ph === 'reveal' || G.ph === 'end') { if (G.word) s.word = { zh: G.word.zh, en: G.word.en }; s.gains = G.gains; s.why = G.why; }
   broadcast({ t: 'st', s });
 }
@@ -910,7 +1076,7 @@ function hostTick() {
   if (G.ph === 'choose' && now >= G.end) { hostPick(G.dr, Math.floor(Math.random() * 3)); }
   else if (G.ph === 'draw') {
     const f = (now - G.start) / G.dur;
-    if (!G.hintStep && f >= 0.4) {
+    if (!G.hintStep && now - G.start >= HINT_MS) {
       G.hintStep = 1; pushState();
       if (G.word.cat) broadcast({ t: 'chat', k: 'sys', m: '💡 提示 Hint: 这是 It is ' + G.word.cat }, G.dr);
     }
